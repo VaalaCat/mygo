@@ -78,6 +78,10 @@ func (e *engine) extendUnderBottom() {
 			}
 			// What scrolls inside it moves with it.
 			x := e.x(c)
+			// 虚拟列表自行计算可见行和滚动范围，局部布局沿用原视口高度。
+			if x.virt != nil {
+				continue
+			}
 			end := cy + n.h
 			if x.under == b && near(end, edge+b) || !near(end, edge) {
 				continue

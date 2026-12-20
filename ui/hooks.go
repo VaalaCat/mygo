@@ -489,6 +489,9 @@ func (el Element) OnScroll(fn func(ScrollEvent) bool) Element {
 		x := e.x(id)
 		x.appScroll = true
 		x.onScroll = func(dx, dy float32) bool {
+			if !e.dispatchingWheel {
+				return fn(ScrollEvent{DX: dx, DY: dy})
+			}
 			ev := e.wheel
 			r := e.absRect(id)
 			ev.X -= r.X

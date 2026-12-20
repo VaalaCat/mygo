@@ -302,7 +302,7 @@ func (g *gallery) chatCard() {
 		ui.Row().Style(row).Children(func() {
 			ui.TextInput(draft).Placeholder("Message").OnSubmit(send).Label("Message").Style(chatInput)
 			ui.Button("Send").Disabled(func() bool { return strings.TrimSpace(draft.Get()) == "" }).OnClick(send)
-			ui.Button("Jump to latest").Disabled(list.AtEnd).OnClick(list.ScrollToEnd)
+			ui.Button("Jump to latest").Disabled(list.AtEnd).OnClick(func() { list.ScrollToEnd() })
 		})
 	})
 }

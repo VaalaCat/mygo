@@ -284,7 +284,7 @@ func TestScrubTouch(t *testing.T) {
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerMove(Point{16, 20})
 	tt.Frame()
-	if y, _ := scrollOf(tt, sv); v.Peek() != 50 || y != 10 {
+	if y, _ := scrollOf(tt, sv); v.Peek() != 50 || y != 22 {
 		t.Errorf("down: scrubbed to %v, scrolled %v", v.Peek(), y)
 	}
 	tt.FingerUp(Point{16, 20})

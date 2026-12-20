@@ -42,8 +42,8 @@ func TestTouchFlingUsesHostTimes(t *testing.T) {
 			touch(platform.PointerDown, 150, c.times[0])
 			touch(platform.PointerMove, 130, c.times[1])
 			touch(platform.PointerMove, 110, c.times[2])
-			if y, _ := scrollOf(tt, sv); y != 20 {
-				t.Fatalf("the drag scrolled by %v, want 20", y)
+			if y, _ := scrollOf(tt, sv); y != 32 {
+				t.Fatalf("the drag scrolled by %v, want 32", y)
 			}
 			touch(platform.PointerUp, 110, c.times[3])
 			f := tt.e.touch.(*fingers)

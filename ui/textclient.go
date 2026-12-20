@@ -60,6 +60,10 @@ type TextInputOptions interface {
 	ReadOnly() bool
 }
 
+// TextInputKeyboardOnly 表示客户端只接收键盘和输入法的字符，
+// 不显示文档的光标手柄、选区手柄和编辑菜单。
+type TextInputKeyboardOnly interface{ KeyboardOnly() bool }
+
 // UTF16Len returns how many UTF-16 code units s has.
 func UTF16Len(s string) int { return platform.UTF16Len(s) }
 

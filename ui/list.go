@@ -698,6 +698,14 @@ func (l *ListElement[T, K]) OnActivate(fn func(item T)) *ListElement[T, K] {
 //	list.ScrollTo(0, s.Start, ui.Smooth) // back to the top
 func (l *ListElement[T, K]) ScrollTo(i int, align style.Alignment, a ...Animation) {
 	if l.Valid() {
+		if p := l.v.pin; p != nil && align == style.Start {
+			p.follow = false
+			if len(a) > 0 {
+				l.v.show(i, align)
+				p.animate = &a[0]
+				return
+			}
+		}
 		l.v.glideTo(i, align, a)
 	}
 }
@@ -792,6 +800,25 @@ func (l *ListElement[T, K]) ContentHeight() float32 {
 	return float32(l.v.content)
 }
 
+// PinStart 为指定键的行保留滚到视口顶部所需的尾部空间，不创建占位行。
+// 顶置期间暂停自动跟底，ScrollToEnd 可恢复跟底。预留空间也计入滚动终点。
+func (l *ListElement[T, K]) PinStart(fn func() (K, bool)) *ListElement[T, K] {
+	v := l.v
+	v.pin = &startPin[K]{row: -1}
+	Effect(func() {
+		if !l.Valid() {
+			return
+		}
+		key, enabled := fn()
+		if key != v.pin.key || enabled != v.pin.enabled {
+			v.pin.follow = false
+		}
+		v.pin.key, v.pin.enabled, v.pin.dirty = key, enabled, true
+		v.e.mark(v.id, dirtyWindow|dirtyPaint|dirtyAccess)
+	})
+	return l
+}
+
 // FollowEnd starts the list at its end, and keeps the end in view as rows
 // are added or grow while it shows it, as a chat or a log does: scrolling
 // away from the end stops following it, and scrolling back to it follows
@@ -829,9 +856,8 @@ func (l *ListElement[T, K]) HoldPlace() {
 	}
 }
 
-// AtEnd reports whether the list showed its end in its last frame: a
-// binding reading it follows it, as a button to the latest message shown
-// while the list is scrolled away from it.
+// AtEnd 上一帧是否已到滚动终点？滚动范围包含 PinStart 的预留空间。
+// 读取它的绑定会随结果更新。
 func (l *ListElement[T, K]) AtEnd() bool {
 	v := l.v
 	if v.atEndSig == nil {
@@ -840,15 +866,57 @@ func (l *ListElement[T, K]) AtEnd() bool {
 	return v.atEndSig.Get()
 }
 
-// ScrollToEnd scrolls the list to its end, which a list with FollowEnd
-// follows again.
-func (l *ListElement[T, K]) ScrollToEnd() {
+// ScrollToEnd 滚到列表终点（包含 PinStart 的预留空间），并恢复 FollowEnd。
+func (l *ListElement[T, K]) ScrollToEnd(a ...Animation) {
 	if !l.Valid() || l.v.n == 0 {
 		return
 	}
+	// 1. 停止原滚动并恢复跟底。
 	v := l.v
-	v.following, v.lagFrom = true, 0
-	v.show(v.n-1, style.End)
+	v.takeOver()
+	v.want, v.following, v.lagFrom = -1, true, 0
+	if p := v.pin; p != nil {
+		p.follow = true
+	}
+	// 2. 定位到列表的滚动终点。
+	v.glideTo(v.n-1, scrollEnd, a)
+}
+
+// RestoreScrollFrom restores the reading position of a replaced list with the
+// same items. If it was following the end, the new list follows the end too.
+func (l *ListElement[T, K]) RestoreScrollFrom(previous *ListElement[T, K]) {
+	// 1. Carry forward follow mode for the same pin.
+	old, v := previous.v, l.v
+	if !l.Valid() || !old.laid {
+		return
+	}
+	if p, prior := v.pin, old.pin; p != nil && prior != nil && p.enabled == prior.enabled && p.key == prior.key {
+		p.follow = prior.follow
+	}
+	// 2. Resume following the end or restore the row and offset being read.
+	if old.follow && (old.pin == nil || old.pin.row < 0 || old.pin.follow) &&
+		(old.following || old.land != nil && old.landAlign == scrollEnd) {
+		l.ScrollToEnd()
+		return
+	}
+	v.following = false
+	v.setRowPlace(old.rowPlace())
+}
+
+// RestoreScrollAt restores the position inside the saved row at its new
+// index, and tracks the list in state. Call once the replacement rows
+// include the item, rather than restoring an index into an empty list.
+func (l *ListElement[T, K]) RestoreScrollAt(index int, state *ScrollState) {
+	if !l.Valid() || state == nil || index < 0 || index >= l.v.n {
+		return
+	}
+	v := l.v
+	v.takeOver()
+	v.want, v.following, v.lagFrom = -1, false, 0
+	v.setRowPlace(index, state.row.off)
+	l.TrackScroll(state)
+	// The position is already set; do not restore the old row on the next frame.
+	state.want, state.wantRow, state.wantA = false, false, nil
 }
 
 // Header says which items head sections: the header of the section at the

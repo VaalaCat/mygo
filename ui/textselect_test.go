@@ -581,3 +581,22 @@ func TestSelectableCopyDataAsTheTextsGrow(t *testing.T) {
 		t.Errorf("the menu copied %q", got)
 	}
 }
+
+func TestSelectableSelectionGeometry(t *testing.T) {
+	const text = "select a few words"
+	for _, ends := range [][2]int{{1, 7}, {7, 1}} {
+		var box Element
+		tt := NewTester(func() { box = Column().Selectable().Style(style.Padding(25)).Children(func() { Text(text) }) }, 400, 200)
+		tt.Frame()
+		a, b := textAt(t, tt, text, ends[0]), textAt(t, tt, text, ends[1])
+		tt.Drag(a, b)
+		g := box.SelectionGeometry()
+		if !g.Released || g.Dragging || g.Release != b || g.Caret.H <= 0 || g.Caret.X != b.X || g.Caret.Y+g.Caret.H/2 != b.Y {
+			t.Fatalf("%v: end %v, geometry %+v", ends, b, g)
+		}
+		tt.Key(Shift, KeyRight)
+		if box.SelectionGeometry().Released {
+			t.Error("keyboard selection retained pointer release")
+		}
+	}
+}

@@ -47,14 +47,14 @@ func TestTouchPansAfterCatchingFling(t *testing.T) {
 		t.Fatalf("the finger did not stop the fling: at %v, was %v", y(), caught)
 	}
 	tt.FingerMove(Point{100, 146})
-	tt.FingerMove(Point{100, 140})
+	tt.FingerMove(Point{100, 142})
 	if y() != caught {
 		t.Errorf("within and at the slop: at %v, was %v", y(), caught)
 	}
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerMove(Point{100, 100})
-	if y() != caught+40 {
-		t.Errorf("dragged 40 up after catching the fling: at %v, want %v", y(), caught+40)
+	if y() != caught+42 {
+		t.Errorf("dragged 42 up after catching the fling: at %v, want %v", y(), caught+42)
 	}
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerUp(Point{100, 40})
@@ -154,7 +154,7 @@ func TestTouchDraggableAxisInScroll(t *testing.T) {
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerMove(Point{101, 20})
 	tt.Frame()
-	if y, _ := scrollOf(tt, sv); off.Peek().X != 0 || y != 10 {
+	if y, _ := scrollOf(tt, sv); off.Peek().X != 0 || y != 22 {
 		t.Errorf("down: dragged %v, scrolled %v", off.Peek().X, y)
 	}
 	tt.FingerUp(Point{101, 20})

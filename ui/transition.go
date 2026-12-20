@@ -1069,6 +1069,10 @@ func (e *engine) tick(now time.Time) {
 				x := e.x(r.id)
 				ox, oy := e.scrollOffset(x)
 				e.scrollStep(r.id, x, float32(t.value[0])-ox, float32(t.value[1])-oy)
+				// 末帧的浮点位移可能已经舍入为零，虚拟列表仍需按行完成定位。
+				if !t.moving && !t.pending && virtualList(x) != nil {
+					e.mark(r.id, dirtyWindow)
+				}
 			}
 			if !t.moving && !t.pending {
 				if prop == propDrag {

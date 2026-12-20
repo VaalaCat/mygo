@@ -7,9 +7,13 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/egoist/mygo/internal/fake"
 	"github.com/egoist/mygo/internal/mobile/wire"
 	"github.com/egoist/mygo/internal/platform"
+	view "github.com/egoist/mygo/internal/surface"
 	"github.com/egoist/mygo/internal/wait"
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 )
 
 // textClient is a document of a text input, without its layout.
@@ -674,5 +678,67 @@ func TestPenIsAPen(t *testing.T) {
 			t.Errorf("event %d: %+v, want kind %v pointer %v pressure %v time %v tilt %v/%v twist %v", i, e,
 				w.kind, w.pointer, w.pressure, w.time, w.tiltX, w.tiltY, w.twist)
 		}
+	}
+}
+
+// touchScreen hosts a real UI view without a device or GPU.
+type touchScreen struct{ fake.Surface }
+
+func (*touchScreen) Size() (float64, float64, float64) { return 200, 200, 1 }
+
+func TestPhoneRawTouches(t *testing.T) {
+	type sample struct {
+		id    int
+		phase string
+		x, y  float64
+	}
+	for _, tc := range []struct {
+		name      string
+		input     []sample
+		zooms     int
+		cancelled bool
+	}{
+		{"single", []sample{{0, "down", 20, 30}, {0, "move", 22, 33}, {0, "up", 25, 36}}, 0, false},
+		{"pinch", []sample{{7, "down", 20, 30}, {2, "down", 90, 30}, {7, "move", 10, 30}, {2, "move", 100, 30}, {7, "up", 10, 30}, {2, "up", 100, 30}}, 2, true},
+		{"cancel", []sample{{4, "down", 12, 34}, {4, "cancel", 14, 36}}, 0, true},
+		{"cancel-all", []sample{{1, "down", 15, 35}, {8, "down", 70, 50}, {1, "cancel", 16, 34}, {8, "cancel", 71, 52}}, 0, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got []ui.Touch
+			conn := &view.Conn{Surface: &touchScreen{}}
+			ui.View(func() {
+				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill)).OnTouch(func(ev ui.Touch) { got = append(got, ev) })
+			}).AttachContent(conn)
+			defer conn.Detach()
+			conn.Capture()
+			handler := &surfaceEvents{}
+			s := newSurface(&window{h: handler})
+			for i, v := range tc.input {
+				s.touch(&wire.TouchEvent{Kind: "touch", Pointer: v.id, Phase: v.phase, X: v.x, Y: v.y, Time: 1 + float64(i)/100, Pressure: 0.25})
+			}
+			var pointers []platform.SurfaceEventKind
+			var cancelled bool
+			for _, e := range handler.events {
+				conn.Event(e)
+				switch e.Kind {
+				case platform.PointerDown, platform.PointerMove, platform.PointerUp:
+					pointers = append(pointers, e.Kind)
+					cancelled = cancelled || e.Canceled
+				}
+			}
+			if len(got) != len(tc.input) {
+				t.Fatalf("raw touches = %+v, want %d", got, len(tc.input))
+			}
+			phases := map[string]ui.TouchPhase{"down": ui.TouchBegan, "move": ui.TouchMoved, "up": ui.TouchEnded, "cancel": ui.TouchCanceled}
+			for i, v := range tc.input {
+				e := got[i]
+				if e.ID != uint64(v.id) || e.Phase != phases[v.phase] || e.X != float32(v.x) || e.Y != float32(v.y) || e.Pressure != 0.25 {
+					t.Fatalf("touch %d = %+v, want %+v", i, e, v)
+				}
+			}
+			if handler.kinds(platform.PointerDown) != 1 || handler.kinds(platform.PointerUp) != 1 || handler.kinds(platform.PointerZoom) != tc.zooms || cancelled != tc.cancelled {
+				t.Fatalf("pointer sequence %v, cancelled %v, zooms %d", pointers, cancelled, handler.kinds(platform.PointerZoom))
+			}
+		})
 	}
 }

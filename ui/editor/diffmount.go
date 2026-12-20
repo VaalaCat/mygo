@@ -83,10 +83,10 @@ func DiffView(d *DiffState) ui.Element {
 		}
 		d.eds[1].barsLater = true
 		d.sideEls[1] = d.eds[1].mount(c, nil, d.New, opts(1))
-		d.over = ui.Box().Placer(placedByEditor{})
+		d.over = ui.Box().PassThrough(true).Placer(placedByEditor{})
 		for i := range d.eds {
 			if d.eds[i].c != nil {
-				d.bars[i] = ui.Box().Placer(placedByEditor{})
+				d.bars[i] = ui.Box().PassThrough(true).Placer(placedByEditor{})
 				d.eds[i].mountBarsIn(c, d.bars[i])
 			}
 		}

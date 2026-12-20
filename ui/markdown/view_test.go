@@ -917,3 +917,151 @@ func TestStreamTableOffscreenRows(t *testing.T) {
 		t.Errorf("last cell after scrolling: %v, found %v", r, ok)
 	}
 }
+
+func TestStreamInitialPrefix(t *testing.T) {
+	for _, initial := range []string{"", strings.Repeat("历史正文", 30)} {
+		t.Run(fmt.Sprintf("bytes%d", len(initial)), func(t *testing.T) {
+			src := ui.NewSignal(initial)
+			tt := ui.NewTester(func() { Stream(src, false, &Options{Reveal: &Reveal{Unit: ByCharacter}}) }, 600, 600)
+			defer tt.Close()
+			if got := strings.Join(tt.Texts(), ""); got != initial {
+				t.Fatalf("initial bytes %d, want %d", len(got), len(initial))
+			}
+			src.Set(initial + strings.Repeat("追加", 100))
+			tt.Advance(50 * time.Millisecond)
+			got := strings.Join(tt.Texts(), "")
+			if !strings.HasPrefix(got, initial) || len(got) <= len(initial) || len(got) >= len(src.Peek()) {
+				t.Fatalf("after append %d bytes", len(got))
+			}
+		})
+	}
+}
+
+func TestAnimatedScrollToLatest(t *testing.T) {
+	for _, kind := range []string{"static", "grow", "append", "pin"} {
+		t.Run(kind, func(t *testing.T) {
+			rows := ui.NewSignalFunc(make([]int, 40), nil)
+			for i := range rows.Peek() {
+				rows.Peek()[i] = i
+			}
+			extra := ui.NewSignal("")
+			var list *ui.ListElement[int, int]
+			var last [41]ui.Element
+			tt := ui.NewTester(func() {
+				list = ui.List(rows, func(i int) int { return i }, func(i int, r ui.ListRow) {
+					last[i] = r.Element()
+					View(func() string {
+						s := strings.Repeat(fmt.Sprintf("**message %d** content\n\n", i), 1+i%6)
+						if i == 39 {
+							s += extra.Get()
+						}
+						return s
+					}, nil)
+				}).Style(style.Height(style.Fill), style.Padding(10, 0, 130)).RowStyle(style.Padding(0)).FollowEnd()
+				if kind == "pin" {
+					list.PinStart(func() (int, bool) { return 39, true })
+				}
+			}, 390, 844)
+			defer tt.Close()
+			list.ScrollTo(0, style.Start)
+			tt.Frame()
+			if list.AtEnd() {
+				t.Fatal("already at end")
+			}
+			list.ScrollToEnd(ui.Animation{Duration: 400 * time.Millisecond, Ease: ui.Linear})
+			for i := range 25 {
+				if i == 12 {
+					switch kind {
+					case "grow":
+						extra.Set(strings.Repeat("new text\n\n", 9))
+					case "append":
+						rows.Set(append(rows.Peek(), 40))
+					}
+				}
+				tt.Frame()
+				if i == 5 && last[0].Valid() && last[0].Bounds().Y >= 10 {
+					t.Fatal("animation did not move")
+				}
+			}
+			if kind == "pin" {
+				tt.Advance(time.Second)
+				r := last[39].Bounds()
+				if !last[39].Valid() || !list.AtEnd() || math.Abs(float64(r.Y-10)) > 0.1 {
+					t.Fatalf("end=%v pin=%v want top 10", list.AtEnd(), r)
+				}
+				return
+			}
+			r := last[len(rows.Peek())-1].Bounds()
+			if !list.AtEnd() || math.Abs(float64(r.Y+r.H-714)) > 0.1 {
+				t.Fatalf("end=%v last=%v want bottom 714", list.AtEnd(), r)
+			}
+		})
+	}
+}
+func TestExcerptBoundsReveal(t *testing.T) {
+	for _, tc := range []struct{ name, src string }{{"paragraph", "opening **定位目标** closing"}, {"heading", "### 定位目标"}, {"list", "- 定位目标"}, {"quote", "> 定位目标"}, {"code", "```go\n" + strings.Repeat("line\n", 28) + "定位目标\nlast\n```"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			var list *ui.ListElement[int, int]
+			var md *ViewElement
+			var row ui.Element
+			src := strings.Repeat("paragraph above\n\n", 35) + tc.src + "\n\n" + strings.Repeat("paragraph below\n\n", 10)
+			tt := ui.NewTester(func() {
+				list = ui.List([]int{0}, func(i int) int { return i }, func(_ int, r ui.ListRow) { row = r.Element(); md = View(src, nil) }).Style(style.Height(style.Fill), style.Padding(12, 0, 130))
+			}, 390, 540)
+			defer tt.Close()
+			tt.Frame()
+			r, ok := md.ExcerptBounds("定位目标")
+			if !ok || r.Y < 540 || r.H <= 0 || r.H > 80 {
+				t.Fatalf("excerpt %v ok=%v", r, ok)
+			}
+			if _, ok := md.ExcerptBounds("not present"); ok {
+				t.Fatal("false match")
+			}
+			list.Reveal(0, md.Bounds().Y-row.Bounds().Y+r.Y, r.H)
+			tt.Frame()
+			r, ok = md.ExcerptBounds("定位目标")
+			y := md.Bounds().Y + r.Y
+			if !ok || y < 12 || y+r.H > 410.1 {
+				t.Fatalf("excerpt y=%v h=%v", y, r.H)
+			}
+			t.Logf("visible Y %.1f..%.1f", y, y+r.H)
+		})
+	}
+}
+
+func TestExcerptAcrossBlocks(t *testing.T) {
+	for _, tc := range []struct{ name, body, excerpt string }{
+		{"two", "before 起点\n\n终点 after", "起点\n\n终点"},
+		{"three", "before 起点\n\n中间段\n\n终点 after", "起点\n\n中间段\n\n终点"},
+		{"inline", "before 起点 `mygo-kit`\n\n**终点** after", "起点 mygo-kit\n终点"},
+		{"spaces", "before 起点\n\n中间段\n\n终点 after", " 起点 \t中间段\r\n 终点 "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var list *ui.ListElement[int, int]
+			var md *ViewElement
+			var row ui.Element
+			src := strings.Repeat("paragraph above\n\n", 35) + tc.body + "\n\n" + strings.Repeat("paragraph below\n\n", 10)
+			tt := ui.NewTester(func() {
+				list = ui.List([]int{0}, func(i int) int { return i }, func(_ int, r ui.ListRow) { row = r.Element(); md = View(src, nil) }).Style(style.Height(style.Fill), style.Padding(12, 0, 130))
+			}, 390, 540)
+			defer tt.Close()
+			tt.Frame()
+			a, first := md.ExcerptBounds("起点")
+			b, last := md.ExcerptBounds("终点")
+			r, ok := md.ExcerptBounds(tc.excerpt)
+			if !first || !last || !ok || r.Y != a.Y || math.Abs(float64(r.Y+r.H-b.Y-b.H)) > .01 {
+				t.Fatalf("first=%v last=%v match=%v ok=%v", a, b, r, ok)
+			}
+			if _, ok := md.ExcerptBounds("终点\n\n起点"); ok {
+				t.Fatal("reversed excerpt matched")
+			}
+			list.Reveal(0, md.Bounds().Y-row.Bounds().Y+r.Y, r.H)
+			tt.Frame()
+			y := md.Bounds().Y + r.Y
+			if y < 12 || y+r.H > 410.1 {
+				t.Fatal(y, r.H)
+			}
+			t.Logf("visible Y %.1f..%.1f", y, y+r.H)
+		})
+	}
+}

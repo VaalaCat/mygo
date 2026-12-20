@@ -199,7 +199,9 @@ type editor struct {
 	sels   []sel
 	nextID int
 	// gesture is the press dragging a selection.
-	gesture gesture
+	gesture  gesture
+	release  ui.Point
+	released bool
 	// addAbove is the stack of selections Add Selection Above and Below
 	// made, as Zed's, to take them back going the other way.
 	addStack []int
@@ -708,6 +710,7 @@ func (ed *editor) setSels(sels []sel, reveal reveal) {
 		ed.snippet = nil
 	}
 	if !slices.Equal(sels, ed.sels) {
+		ed.released = false
 		ed.dropSuggestion()
 		ed.selUndo = append(ed.selUndo, slices.Clone(ed.sels))
 		if len(ed.selUndo) > 1024 {

@@ -264,3 +264,227 @@ func TestTouchHoldSelectsWord(t *testing.T) {
 		tt.Close()
 	}
 }
+
+// TestTouchSelectableHandles drags both ends of a word, including across texts.
+func TestTouchSelectableHandles(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		multi bool
+		want  string
+	}{{"single", false, "alpha i gamma"}, {"scope", true, "alpha\ni\ngamma"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			withOverscroll(t, overscrollStretch)
+			tt := NewTester(func() {
+				Column().Style(style.Padding(40), style.Align(style.Start)).Children(func() {
+					if tc.multi {
+						Column().Style(style.Align(style.Start)).Children(func() { Text("alpha"); Text("i"); Text("gamma") }).Selectable()
+					} else {
+						Text("alpha i gamma").Selectable()
+					}
+				})
+			}, 390, 760)
+			defer tt.Close()
+			tt.Frame()
+			var first, last Rect
+			var at Point
+			if tc.multi {
+				first, last = box(t, tt, "alpha"), box(t, tt, "gamma")
+				mid := box(t, tt, "i")
+				at = Point{mid.X + mid.W/2, mid.Y + mid.H/2}
+			} else {
+				first = box(t, tt, "alpha i gamma")
+				last = first
+				at = Point{first.X + first.W*0.42, first.Y + first.H/2}
+			}
+			tt.FingerDown(at)
+			tt.Advance(600 * time.Millisecond)
+			tt.FingerUp(at)
+			tt.Frame()
+			f := tt.e.touch.(*fingers)
+			ends := func() (Point, Point) {
+				t.Helper()
+				_, a, b, _, ok := f.handles()
+				if !ok {
+					t.Fatal("no selection handles")
+				}
+				return Point{float32(a.X), float32(a.Y + a.H + 9)}, Point{float32(b.X), float32(b.Y + b.H + 9)}
+			}
+			a, b := ends()
+			if f.handleAt(a.X, a.Y) != handleStart || f.handleAt(b.X, b.Y) != handleEnd {
+				t.Fatalf("overlapping hit targets: %v %v", a, b)
+			}
+			drag := func(from, to Point) {
+				t.Helper()
+				tt.FingerDown(from)
+				tt.FingerMove(to)
+				tt.FingerUp(to)
+				tt.Frame()
+				if menu, _ := tt.EditMenu(); !slices.Contains(menu, "copy") || tt.TextInputState().Active {
+					t.Fatalf("menu %v, input active %v", menu, tt.TextInputState().Active)
+				}
+			}
+			// Cross the anchor in both directions without lifting the finger.
+			tt.FingerDown(b)
+			tt.FingerMove(Point{first.X - 1, first.Y + first.H/2 + 12})
+			if f.tx.held != handleStart {
+				t.Fatal("end did not cross the anchor")
+			}
+			tt.FingerMove(b)
+			if f.tx.held != handleEnd {
+				t.Fatal("start did not cross back")
+			}
+			tt.FingerUp(b)
+			drag(b, Point{last.X + last.W + 1, last.Y + last.H/2 + 12})
+			a, _ = ends()
+			drag(a, Point{first.X - 1, first.Y + first.H/2 + 12})
+			a, b = ends()
+			if a.X != first.X || b.X < last.X+last.W-1 || !tt.Command("copy") || tt.Clipboard() != tc.want {
+				t.Fatalf("selection %v to %v, text %q, want %q", a, b, tt.Clipboard(), tc.want)
+			}
+			tt.FingerDown(Point{300, 300})
+			tt.FingerUp(Point{300, 300})
+			tt.Frame()
+			if _, _, _, _, ok := f.handles(); ok {
+				t.Fatal("blank tap kept handles")
+			}
+		})
+	}
+}
+
+func TestTouchRepeatCaretTarget(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		button bool
+	}{{"caret", false}, {"keep-focus", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			var input Element
+			clicked := false
+			value := NewSignal("hello world")
+			tt := NewTester(func() {
+				Column().Style(style.Gap(60)).Children(func() {
+					input = TextInput(value).Label("field").Style(style.Width(250))
+					Box().Label("button").Style(style.Width(200), style.Height(50)).KeepFocus().OnClick(func() { clicked = true })
+				})
+			}, 300, 300)
+			defer tt.Close()
+			tap := func(p Point) { tt.FingerDown(p); tt.FingerUp(p); tt.Advance(20 * time.Millisecond) }
+			r := box(t, tt, "field")
+			p := Point{r.X + r.W - 12, r.Y + r.H/2}
+			tap(p)
+			if tc.button {
+				r = box(t, tt, "button")
+				p = Point{r.X + 10, r.Y + 10}
+			}
+			tap(p)
+			menu, _ := tt.EditMenu()
+			if !input.Focused() || clicked != tc.button || slices.Contains(menu, "selectAll") == tc.button {
+				t.Fatalf("focus=%v clicked=%v menu=%v", input.Focused(), clicked, menu)
+			}
+		})
+	}
+}
+
+func TestTouchCancelHandleMenu(t *testing.T) {
+	tt, _ := textTester(t)
+	defer tt.Close()
+	r := box(t, tt, "Note")
+	p := Point{r.X + r.W*0.75 - 100, r.Y + r.H/2}
+	tt.FingerDown(p)
+	tt.Advance(600 * time.Millisecond)
+	tt.FingerUp(p)
+	_, _, b, _, ok := tt.e.touch.(*fingers).handles()
+	if !ok {
+		t.Fatal("no selection handles")
+	}
+	tt.FingerDown(Point{float32(b.X), float32(b.Y + b.H)})
+	tt.FingerCancel()
+	if menu, _ := tt.EditMenu(); menu != nil {
+		t.Fatalf("cancel showed %v", menu)
+	}
+}
+
+type keyboardOnlyClient struct{ commandClient }
+
+func (*keyboardOnlyClient) KeyboardOnly() bool { return true }
+func TestTouchKeyboardOnly(t *testing.T) {
+	withOverscroll(t, overscrollStretch)
+	c := &keyboardOnlyClient{}
+	tt := primitiveTester(c)
+	defer tt.Close()
+	p := Point{120, 40}
+	for _, delay := range []time.Duration{0, 0, 600 * time.Millisecond} {
+		tt.FingerDown(p)
+		tt.Advance(delay)
+		tt.FingerUp(p)
+		tt.Advance(20 * time.Millisecond)
+		f := tt.e.touch.(*fingers)
+		_, _, _, _, ok := f.handles()
+		if menu, _ := tt.EditMenu(); ok || menu != nil || f.caretHandle() {
+			t.Errorf("handles=%v menu=%v", ok, menu)
+		}
+	}
+	tt.Compose("ni", 2)
+	if c.mark == nil {
+		t.Fatal("composition missing")
+	}
+	tt.Type("你")
+	if c.text != "你" || !tt.TextInputState().Active {
+		t.Fatalf("keyboard: %q", c.text)
+	}
+}
+func TestTouchCaretOutside(t *testing.T) {
+	for _, kind := range []string{"modal", "covered", "button", "blank", "caret"} {
+		t.Run(kind, func(t *testing.T) {
+			withOverscroll(t, overscrollStretch)
+			open := NewSignal(false)
+			value := NewSignal("hello")
+			var field Element
+			tt := NewTester(func() {
+				Column().Style(style.Gap(55)).Children(func() {
+					field = TextInput(value).Label("field").Style(style.Width(250))
+					Box().Label("keep").Style(style.Width(200), style.Height(45)).KeepFocus().OnClick(func() {})
+				})
+				DialogBase(open, func(_, panel Element) { panel.Style(style.Width(100), style.Height(100)); Text("dialog") })
+			}, 350, 400)
+			defer tt.Close()
+			tap := func(p Point) { tt.FingerDown(p); tt.FingerUp(p); tt.Advance(20 * time.Millisecond) }
+			r := box(t, tt, "field")
+			p := Point{r.X + r.W - 12, r.Y + r.H/2}
+			tap(p)
+			f := tt.e.touch.(*fingers)
+			if !f.caretHandle() {
+				t.Fatal("no initial caret")
+			}
+			switch kind {
+			case "modal", "covered":
+				open.Set(true)
+				tt.Frame()
+				if kind == "covered" {
+					field.Focus()
+				}
+				tt.Frame()
+				if _, _, _, _, ok := f.handles(); ok {
+					t.Error("handle above modal")
+				}
+				tap(Point{320, 30})
+				if open.Peek() || tt.TextInputState().Active {
+					t.Errorf("open=%v keyboard=%v", open.Peek(), tt.TextInputState().Active)
+				}
+			case "button":
+				r = box(t, tt, "keep")
+				tap(Point{r.X + 5, r.Y + 10})
+				if !field.Focused() {
+					t.Error("lost focus")
+				}
+			case "blank":
+				tap(Point{320, 360})
+			case "caret":
+				tap(p)
+			}
+			menu, _ := tt.EditMenu()
+			if (kind == "caret") != f.caretHandle() || (kind == "caret") != slices.Contains(menu, "selectAll") {
+				t.Fatalf("caret=%v menu=%v", f.caretHandle(), menu)
+			}
+		})
+	}
+}

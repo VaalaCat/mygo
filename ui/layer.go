@@ -2,6 +2,7 @@ package ui
 
 import (
 	"cmp"
+	"runtime"
 	"slices"
 	"time"
 
@@ -211,9 +212,9 @@ func (c *Context) pushLayer(l *layer, fn func(root Element)) {
 	}
 }
 
-// popLayer closes l, disposing what it made. When the focus was in it, it
-// goes back to the element that had it as l opened.
+// popLayer 关闭浮层，移除它的内容并处理焦点归还。
 func (e *engine) popLayer(l *layer) {
+	// 1. 结束浮层的打开状态。
 	if !l.open {
 		return
 	}
@@ -227,6 +228,7 @@ func (e *engine) popLayer(l *layer) {
 		l.owner.Dispose()
 		return
 	}
+	// 2. 移除浮层，或保留退出动画的内容。
 	had := e.focused != 0 && e.within(e.focused, l.root)
 	visible := e.focusVisible
 	owner, root := l.owner, l.root
@@ -263,12 +265,22 @@ func (e *engine) popLayer(l *layer) {
 	}
 	e.restack = true
 	e.wake()
+	// 3. 归还焦点；触控关闭 Modal 时跳过会打开软键盘的输入。
 	if had || l.flags&layerModal != 0 && e.focused == 0 {
-		if e.alive(l.ret, l.retGen) && e.shown(l.ret) {
-			e.setFocus(l.ret, visible)
-		} else {
-			e.setFocus(0, false)
+		if e.touch != nil {
+			e.touch.typed()
 		}
+		ret := l.ret
+		if !e.alive(ret, l.retGen) || !e.shown(ret) {
+			ret = 0
+		} else if l.flags&layerModal != 0 && (e.byFinger || runtime.GOOS == "ios" || runtime.GOOS == "android") {
+			if x := e.ext[ret]; x != nil {
+				if ed, ok := x.widget.(textEditor); ok && ed.inputState().Active {
+					ret = 0
+				}
+			}
+		}
+		e.setFocus(ret, visible && ret != 0)
 	}
 	if !l.open {
 		l.root, l.panel = 0, 0
@@ -338,6 +350,13 @@ func (e *engine) topModal() int {
 	return -1
 }
 
+// modalBlocksFocus 元素是否位于最上层 Modal 下方？
+func (e *engine) modalBlocksFocus(id nodeID) bool {
+	// 1. 比较元素所在浮层和最上层 Modal 的位置。
+	m := e.topModal()
+	return m >= 0 && e.layerIndex(id) < m
+}
+
 // firstFocusable returns the first node in id's subtree that takes the
 // focus, in tree order.
 func (e *engine) firstFocusable(id nodeID) nodeID {
@@ -396,8 +415,14 @@ func (e *engine) layoutLayer(l *layer) {
 	if l.waits = !ok; !ok {
 		return
 	}
+	// 锚定浮层在安全区内测量和翻转，全屏层仍由调用方处理安全区。
+	leftInset, topInset := float32(e.insets.Left), float32(e.insets.Top)
+	width := max(0, e.layerWidth(l)-leftInset-float32(e.insets.Right))
+	height := max(0, e.layerHeight(l)-topInset-float32(e.insets.Bottom))
+	a.X -= leftInset
+	a.Y -= topInset
 	margin := l.place.margin()
-	maxW := max(e.layerWidth(l)-2*margin, 0)
+	maxW := max(width-2*margin, 0)
 	w, h := e.measure(l.root, maxW, inf)
 	w = min(w, maxW)
 	if l.place.MatchWidth && a.W > 0 {
@@ -438,7 +463,7 @@ func (e *engine) layoutLayer(l *layer) {
 	}
 	switch side {
 	case SideBottom, SideTop:
-		below := e.height - margin - (a.Y + a.H + gap)
+		below := height - margin - (a.Y + a.H + gap)
 		above := a.Y - gap - margin
 		if side == SideBottom && h > below && above > below {
 			side = SideTop
@@ -454,12 +479,12 @@ func (e *engine) layoutLayer(l *layer) {
 		if side == SideTop {
 			y = a.Y - gap - h
 		}
-		x = along(a.X, a.W, w, e.layerWidth(l), rtl)
+		x = along(a.X, a.W, w, width, rtl)
 		if l.anchor == 0 && a.W == 0 {
 			// At a point, as a context menu: after it, or before it
 			// right to left, and on the other side where the window has
 			// no room, as the system's menus open.
-			room := e.layerWidth(l) - margin
+			room := width - margin
 			after, before := room-a.X, a.X-margin
 			if fits := rtl && w <= before || !rtl && w <= after; !fits && (rtl && after > before || !rtl && before > after) {
 				rtl = !rtl
@@ -471,20 +496,23 @@ func (e *engine) layoutLayer(l *layer) {
 			x = max(min(x, room-w), margin)
 		}
 	default:
-		right := e.layerWidth(l) - margin - (a.X + a.W + gap)
+		right := width - margin - (a.X + a.W + gap)
 		left := a.X - gap - margin
 		if side == SideRight && w > right && left > right {
 			side = SideLeft
 		} else if side == SideLeft && w > left && right > left {
 			side = SideRight
 		}
-		y = along(a.Y, a.H, h, e.height, false)
-		h = min(h, max(e.height-2*margin, 0))
+		y = along(a.Y, a.H, h, height, false)
+
 		x = a.X + a.W + gap
 		if side == SideLeft {
 			x = a.X - gap - w
 		}
 	}
+	h = min(h, max(0, height-2*margin))
+	x = leftInset + max(margin, min(x, width-margin-w))
+	y = topInset + max(margin, min(y, height-margin-h))
 	if l.side != side {
 		l.side = side
 		if l.placed != nil {

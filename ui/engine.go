@@ -319,7 +319,8 @@ type engine struct {
 	keyTypes bool
 	// wheel is the scroll event being handled, as the platform told it,
 	// for OnScroll.
-	wheel ScrollEvent
+	wheel            ScrollEvent
+	dispatchingWheel bool
 	// keyUps are the OnKeyUp handlers, by element, and onChange the
 	// OnChange ones.
 	keyUps    map[nodeID]func(KeyEvent) bool
@@ -723,6 +724,10 @@ type toucher interface {
 	// settle springs id's content back to where it rests, as its pull to
 	// refresh starts or ends.
 	settle(id nodeID)
+	// listPrepended records that a formerly elastic top has new rows above it.
+	listPrepended(id nodeID)
+	// rebaseListPull trades a held pull for measured scroll travel.
+	rebaseListPull(id nodeID, scroll func(float64) float64)
 	// holds reports whether a finger holds container id, panning it.
 	holds(id nodeID) bool
 	// surface reads what the window's surface tells of a touch screen:
@@ -2134,6 +2139,9 @@ func (el Element) Focus(options ...FocusOptions) {
 	if id := el.node(); id != 0 {
 		e := el.c.e
 		if e.heldIn(id) {
+			if e.modalBlocksFocus(id) {
+				return
+			}
 			// Unseen until its siblings left: it takes it as it shows.
 			e.focusAfter = &heldFocus{el, e.n(id).gen, options}
 			return

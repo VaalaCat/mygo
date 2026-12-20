@@ -54,6 +54,9 @@ func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 	if !c.masked {
 		return true
 	}
+	if b.LocalClips && c.moved && !c.masks && b.prepareLocalClip(in, m) {
+		return true
+	}
 	// Stationary clips can often reduce to one rounded rectangle, even
 	// around scaled content or a fractional scrolling viewport. Evaluate
 	// that geometry in the shader instead of rasterizing a window-sized mask.
@@ -106,6 +109,49 @@ func (b *Builder) prepare(in *Instance, m scene.Affine, c *clip) bool {
 	in.Clip = areaRect(c.maskArea)
 	in.ClipRadii = [4]float32{}
 	in.Transform1[3] = 1
+	return true
+}
+
+// prepareLocalClip leaves integer viewport edges to the scissor. A rounded
+// card stretching with its contents can be cut in their shared coordinates,
+// including a rectangular text or code viewport inside the card. Other
+// combinations keep the pixel mask and its multiplied edge coverage.
+func (b *Builder) prepareLocalClip(in *Instance, m scene.Affine) bool {
+	if !m.Set || m.B != 0 || m.C != 0 || m.Perspective() || m.A <= 0 || m.D <= 0 {
+		return false
+	}
+	var card *clip
+	var inner scene.Rect
+	for i := 1; i < len(b.stack); i++ {
+		c := &b.stack[i]
+		if isScissorClip(&c.shape) {
+			continue
+		}
+		switch {
+		case card == nil && c.shape.Transform == m && !continuous(c.radii):
+			card = c
+		case card != nil && inner.Empty() && !c.shape.Transform.Set && c.radii == [4]float32{}:
+			inner = c.rect
+		default:
+			return false
+		}
+	}
+	if card == nil {
+		return false
+	}
+	radii := card.radii
+	if !inner.Empty() {
+		r := radii[0]
+		if r <= 0 || radii != [4]float32{r, r, r, r} {
+			return false
+		}
+		in.Transform2[3] = r
+		radii = rect(inner)
+	} else {
+		in.Transform2[3] = -1
+	}
+	in.Clip, in.ClipRadii = rect(card.rect), radii
+	in.Transform1[3] = 3
 	return true
 }
 

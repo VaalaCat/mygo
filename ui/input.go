@@ -485,6 +485,11 @@ func (e *engine) event(ev platform.SurfaceEvent) bool {
 		e.pointerTime, e.tiltX, e.tiltY, e.twist = ev.Time, ev.TiltX, ev.TiltY, ev.Twist
 		e.lastTouch = ev.Touch
 	}
+	// 手指接管指针时先清除鼠标悬停，触控手势可能直接消费事件。
+	if ev.Touch && ev.Kind >= platform.PointerMove && ev.Kind <= platform.PointerCancel && e.pointerIn {
+		e.pointerIn = false
+		e.setHover(0)
+	}
 	if ev.Touch && e.touch != nil && ev.Kind >= platform.PointerMove && ev.Kind <= platform.PointerLeave && e.touch.pointer(&ev) {
 		// What a finger does beyond a press (touch.go): it pans, flings
 		// and long-presses.
@@ -509,9 +514,12 @@ func (e *engine) event(ev platform.SurfaceEvent) bool {
 		e.endPress()
 	case platform.PointerScroll:
 		e.setMods(Modifiers(ev.Mods))
+		previous, dispatching := e.wheel, e.dispatchingWheel
+		e.dispatchingWheel = true
 		e.wheel = ScrollEvent{X: float32(ev.X), Y: float32(ev.Y), DX: float32(ev.DX), DY: float32(ev.DY),
 			Precise: ev.Precise, Momentum: ev.Momentum, Phase: ScrollPhase(ev.Phase), Mods: Modifiers(ev.Mods)}
 		took, sideways := e.scroll(Point{float32(ev.X), float32(ev.Y)}, float32(ev.DX), float32(ev.DY), ev.Precise)
+		e.wheel, e.dispatchingWheel = previous, dispatching
 		if ev.Swipe {
 			// A touchpad's swipe between pages goes on where nothing took
 			// it sideways, as over a list it scrolled down.
@@ -667,7 +675,7 @@ func (e *engine) commandShortcut(name string, run bool) bool {
 
 // pointerMoved follows the pointer: hover, and a press's moves.
 func (e *engine) pointerMoved(p Point, mods Modifiers) {
-	e.pointer, e.pointerIn = p, true
+	e.pointer, e.pointerIn = p, !e.lastTouch
 	e.setMods(mods)
 	if e.gesture != nil && e.gesture.move(p) {
 		return
@@ -680,7 +688,12 @@ func (e *engine) pointerMoved(p Point, mods Modifiers) {
 		// The moves of a press tell the button pressing, as a slider
 		// moves for the primary button's alone.
 		e.pointerTo(e.pressed, PointerMove, p, e.pressButton, 0)
-		e.pressHover(p)
+		if !e.lastTouch {
+			e.pressHover(p)
+		}
+		return
+	}
+	if e.lastTouch {
 		return
 	}
 	e.hoverAt(p)
@@ -1260,11 +1273,11 @@ func (e *engine) moveWithin(id nodeID) {
 // setFocus moves the keyboard focus to id (0 for none); keyboard says the
 // keyboard moved it, which shows its ring.
 func (e *engine) setFocus(id nodeID, keyboard bool) {
-	// As the web's focus(): none for what a disabled, hidden or inert
-	// element holds.
-	if id != 0 && (e.disabledIn(id, 0) || !e.shown(id) || e.inert(id)) {
+	// 1. 拒绝聚焦在最上层 Modal 下方、隐藏、禁用或忽略输入的元素。
+	if id != 0 && (e.modalBlocksFocus(id) || e.disabledIn(id, 0) || !e.shown(id) || e.inert(id)) {
 		return
 	}
+	// 2. 更新焦点和焦点环，并通知失焦与聚焦的元素。
 	if id != 0 {
 		// The focus moved: an element held back does not take it back.
 		e.focusAfter = nil

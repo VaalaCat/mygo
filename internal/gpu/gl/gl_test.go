@@ -208,3 +208,51 @@ func TestImageLargerThanTextures(t *testing.T) {
 		})
 	}
 }
+
+// Stretching a scroll view moves a card's clip with its contents. Its
+// rounded edge and the inner viewport must still cut without a mask upload.
+func TestStretchCardClip(t *testing.T) {
+	for _, api := range apis {
+		t.Run(api.name, func(t *testing.T) {
+			const w, h = 240, 300
+			read := offscreen(t, api.es, w, h)
+			r, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer r.Release()
+			for _, tc := range []struct {
+				name  string
+				inner scene.Rect
+			}{
+				{"settings", scene.Rect{}},
+				{"bubble", scene.Rect{X: 42, Y: 62, W: 156, H: 196}},
+				{"code", scene.Rect{X: 24, Y: 95, W: 192, H: 181}},
+			} {
+				for _, k := range []float32{1.075, 1.04, 1.01} {
+					m := scene.Translation(0, 20).Mul(scene.Scaling(1, k)).Mul(scene.Translation(0, -20))
+					s := &scene.Scene{Width: w, Height: h, Clear: scene.Color{A: 255}, Ops: []scene.Op{
+						{Kind: scene.OpPushClip, Rect: scene.Rect{X: 0, Y: 56, W: w, H: 240}},
+						{Kind: scene.OpPushClip, Rect: scene.Rect{X: 24, Y: 44, W: 192, H: 232}, Radii: [4]float32{30, 30, 30, 30}, Transform: m},
+					}}
+					if !tc.inner.Empty() {
+						s.Ops = append(s.Ops, scene.Op{Kind: scene.OpPushClip, Rect: tc.inner, Transform: m})
+					}
+					s.Ops = append(s.Ops, scene.Op{Kind: scene.OpFill, Rect: scene.Rect{W: w, H: h}, Transform: m, Color: scene.Color{R: 255, A: 255}})
+					for range len(s.Ops) - 1 {
+						s.Ops = append(s.Ops, scene.Op{Kind: scene.OpPopClip})
+					}
+					if err := r.Render(s); err != nil {
+						t.Fatal(err)
+					}
+					gputest.Compare(t, tc.name, read(), w*4, s)
+					for _, batch := range r.b.Batches {
+						if batch.ClipMask != 0 {
+							t.Fatalf("%s at scale %.3f: stretch uploaded a clip texture", tc.name, k)
+						}
+					}
+				}
+			}
+		})
+	}
+}

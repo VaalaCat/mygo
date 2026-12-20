@@ -95,6 +95,7 @@ func (ed *editor) mount(c *ui.Context, st *State, buf *Buffer, opts func() optio
 	}
 	root.OnKey(ed.onKey).OnPointer(ed.onPointer).OnScroll(func(ev ui.ScrollEvent) bool { return ed.onScroll(ev.Distance()) }).
 		OnHover(ed.onHover).OnFocus(ed.onFocus).ContextMenu(ed.menu).Draw(ed.paintBackground)
+	root.TouchScrollable(true, true)
 	ed.root = root
 	root.Children(func() {
 		// The lines and the app's elements, under the carets and the
@@ -232,6 +233,11 @@ func (ed *editor) notifyChanges() {
 	for _, s := range ed.sels {
 		h = h*31 + uint64(s.anchor)
 		h = h*31 + uint64(s.head)
+	}
+	if ed.gesture.active {
+		h = h*31 + 2
+	} else if ed.released {
+		h = h*31 + 3
 	}
 	if ed.markedActive {
 		// The composition, as State.Composing and MarkedRange read it:
@@ -992,10 +998,14 @@ func (ed *editor) onPointer(ev ui.PointerEvent) {
 	in := InputEvent{X: ev.X, Y: ev.Y, Button: ev.Button, Clicks: ev.Clicks, Mods: ev.Mods, Time: ed.now()}
 	switch ev.Kind {
 	case ui.PointerPress:
+		ed.released = false
 		in.Kind = InputPointerDown
 	case ui.PointerMove:
 		in.Kind = InputPointerMove
 	case ui.PointerRelease:
+		if ed.gesture.active {
+			ed.release, ed.released = ev.Window, true
+		}
 		in.Kind = InputPointerUp
 	case ui.PointerCancel:
 		in.Kind, in.Canceled = InputPointerUp, true
@@ -1088,6 +1098,18 @@ func (ed *editor) onFocus(on bool) {
 
 // afterInput shows what an event changed.
 func (ed *editor) afterInput() {
+	// A drag updates sels directly; keyboard selections also arrive here.
+	if side, ok := ed.o.decor.(*diffSide); ok && side.d.hasSel {
+		for _, s := range ed.sels {
+			if !s.empty() {
+				side.d.SetSelectedLines(DiffLineRange{}, false)
+				if side.d.OnLineSelection != nil {
+					side.d.OnLineSelection(DiffLineRange{})
+				}
+				break
+			}
+		}
+	}
 	if ed.blinkAgain {
 		ed.caretsOn = true
 		ed.startBlink()

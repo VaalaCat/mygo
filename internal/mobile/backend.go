@@ -67,6 +67,7 @@ type Backend struct {
 	notes   map[string]bool
 	// shown lists the windows on screen, the one in front last.
 	shown []*window
+	touchConfig platform.TouchConfig
 	dark  bool
 	badge int
 	pips  map[uintptr]platform.PictureInPictureHandler
