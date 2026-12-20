@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A click on a row chooses it in a split's pane as in a column (#364).

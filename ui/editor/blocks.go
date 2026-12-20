@@ -4,7 +4,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Block is an element between the lines of the text, as Zed's blocks: an

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // diffTexts are a text of 40 lines and the same with a line changed

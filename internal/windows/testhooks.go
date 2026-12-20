@@ -13,7 +13,7 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/accelerator"
 )
 
 // The functions in this file drive native UI the way a user would, for the

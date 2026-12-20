@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
-	win "github.com/egoist/mygo/internal/windows"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/wait"
+	win "github.com/VaalaCat/mygo/internal/windows"
 )
 
 // menuPainted reports whether the popup menu the app shows is painted.

@@ -3,8 +3,8 @@ package terminal
 import (
 	"math"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Characters of box drawing, blocks, legacy-computing sextants and

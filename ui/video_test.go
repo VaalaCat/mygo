@@ -13,9 +13,9 @@ import (
 	"time"
 	"weak"
 
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/media"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/style"
 )
 
 var (

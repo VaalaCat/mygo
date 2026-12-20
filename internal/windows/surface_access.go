@@ -11,7 +11,7 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // Assistive technology, such as Narrator, reads native UI through UI

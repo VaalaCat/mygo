@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // abs places an element at (left, top), w×h, over what is in its parent.

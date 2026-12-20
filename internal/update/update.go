@@ -18,7 +18,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/update/version"
+	"github.com/VaalaCat/mygo/internal/update/version"
 )
 
 // Manifest describes the latest version of an app for one target (such as

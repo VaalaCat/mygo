@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 	xhtml "golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )

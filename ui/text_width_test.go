@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // shapedWidth returns the width the text system lays element el's text

@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Text whose scale goes evenly from one size to another, then stays,

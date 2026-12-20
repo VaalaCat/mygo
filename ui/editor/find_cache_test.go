@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 const findLogLine = "2026-12-11T09:30:00Z INFO [desktop] saved preferences for workspace and committed the database transaction\n"

@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // A Canvas is a bitmap that a painter draws, on the GPU where the window
 // draws there: render to texture, as SkSurface, LÖVE's Canvas and raylib's

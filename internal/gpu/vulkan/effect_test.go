@@ -5,7 +5,7 @@ package vulkan
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu"
 )
 
 // TestEffectVariant checks which code of the effect tail each batch keeps

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // markAt is a glyph a text drew: its pen, and the baseline it sits on,

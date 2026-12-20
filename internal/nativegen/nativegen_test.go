@@ -46,7 +46,7 @@ func TestModuleUsingAnother(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dep := m.Deps["github.com/egoist/mygo/examples/native-module/modules/language"]
+	dep := m.Deps["github.com/VaalaCat/mygo/examples/native-module/modules/language"]
 	if dep == nil || dep.Name != "Language" {
 		t.Fatalf("deps %v", m.Deps)
 	}
@@ -130,7 +130,7 @@ func TestDiagnostics(t *testing.T) {
 		dir := t.TempDir()
 		src := head + c.src
 		if strings.Contains(c.src, "native.") {
-			src = strings.Replace(src, "import (\n", "import (\n\t\"github.com/egoist/mygo/native\"\n", 1)
+			src = strings.Replace(src, "import (\n", "import (\n\t\"github.com/VaalaCat/mygo/native\"\n", 1)
 		}
 		if err := os.WriteFile(filepath.Join(dir, "bad.go"), []byte(src), 0o644); err != nil {
 			t.Fatal(err)
@@ -285,10 +285,10 @@ func TestNamesDontClash(t *testing.T) {
 func TestKotlinNames(t *testing.T) {
 	for in, want := range map[string]string{
 		"github.com/acme/go-battery":                                "com.github.acme.go_battery",
-		"github.com/egoist/mygo/native/x":                           "com.github.egoist.mygo.native_.x",
+		"github.com/VaalaCat/mygo/native/x":                           "com.github.egoist.mygo.native_.x",
 		"example.com/2d/package":                                    "com.example._2d.package_",
 		"local/Mixed.Case":                                          "local.mixed_case",
-		"github.com/egoist/mygo/plugins/sqlite/internal/sqlitecore": "com.github.egoist.mygo.plugins.sqlite.internal.sqlitecore",
+		"github.com/VaalaCat/mygo/plugins/sqlite/internal/sqlitecore": "com.github.egoist.mygo.plugins.sqlite.internal.sqlitecore",
 	} {
 		if got := KotlinPackage(in); got != want {
 			t.Errorf("KotlinPackage(%q) = %q, want %q", in, got, want)

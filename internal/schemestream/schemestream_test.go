@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // readAll reads p as WebView2 reads a response stream: in blocks, until a

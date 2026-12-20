@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // checkDamage, with MYGO_CHECK_DAMAGE=1, has every Tester draw each frame

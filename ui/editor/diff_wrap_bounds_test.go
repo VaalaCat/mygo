@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/rope"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/style"
 )
 
 func TestDiffWrapHints(t *testing.T) {

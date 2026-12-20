@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The copy of an element dragged inside a Themed takes the Themed's

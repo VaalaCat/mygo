@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 func isBlue(r, g, b uint8) bool { return b > 200 && r < 80 && g < 80 }

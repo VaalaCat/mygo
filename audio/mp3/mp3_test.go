@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/VaalaCat/mygo/audio"
 )
 
 type noEndSeeker struct {

@@ -7,13 +7,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
-	view "github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
+	view "github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // textClient is a document of a text input, without its layout.

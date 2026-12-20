@@ -25,7 +25,7 @@ func build(root, bin, fw string, prebuilt bool) (string, uint64, error) {
 	path := filepath.Join(bin, fw)
 	goBuild := func(pkgDir, pkg string) *exec.Cmd {
 		cmd := exec.Command("go", "build", "-trimpath", "-tags", "mygo_noinspector",
-			"-ldflags", "-s -w -X github.com/egoist/mygo.production=1", "-o", path, pkg)
+			"-ldflags", "-s -w -X github.com/VaalaCat/mygo.production=1", "-o", path, pkg)
 		cmd.Dir = pkgDir
 		return cmd
 	}

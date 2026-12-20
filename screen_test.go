@@ -5,8 +5,8 @@ package mygo
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // setDisplays gives the app the displays d until the test is over.

@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // sideScroll is how a virtual container whose rows are wider than its
 // view (RowWidth) scrolls them sideways: by its own offset, as it scrolls

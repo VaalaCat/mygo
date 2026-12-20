@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // The elements inside a RichText other than its runs each stand in its

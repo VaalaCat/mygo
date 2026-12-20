@@ -10,7 +10,7 @@ import (
 	"math"
 	"weak"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // weakImage returns a function returning img while something else keeps

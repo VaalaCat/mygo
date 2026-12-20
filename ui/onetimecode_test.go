@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // codeTester shows a OneTimeCodeInput of v, named "code", with the focus,

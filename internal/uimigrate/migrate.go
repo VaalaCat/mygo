@@ -217,6 +217,7 @@ const updaterPath = "github.com/egoist/mygo/plugins/updater"
 // gone, to package updater, whose Plugin and New are its twins: it reports
 // whether it changed f.
 func nativeUpdater(f *ast.File) bool {
+	updaterPath := importPath(f, updaterPath)
 	native := importName(f, updaterPath+"/native")
 	if native == "" || native == "_" || native == "." {
 		return false
@@ -322,7 +323,24 @@ func isPlainElement(e ast.Expr, alias string) bool {
 	return ok && id.Name == alias
 }
 
+// importPath keeps newly introduced imports on the module used by this file.
+func importPath(f *ast.File, path string) string {
+	const upstream = "github.com/egoist/mygo"
+	const fork = "github.com/VaalaCat/mygo"
+	if !strings.HasPrefix(path, upstream) {
+		return path
+	}
+	for _, im := range f.Imports {
+		p, _ := strconv.Unquote(im.Path.Value)
+		if p == fork || strings.HasPrefix(p, fork+"/") {
+			return fork + strings.TrimPrefix(path, upstream)
+		}
+	}
+	return path
+}
+
 func importName(f *ast.File, path string) string {
+	path = importPath(f, path)
 	for _, im := range f.Imports {
 		if p, _ := strconv.Unquote(im.Path.Value); p == path {
 			if im.Name != nil {
@@ -2554,6 +2572,7 @@ func (m *migration) takeCurrent() {
 // fixImports adds package style's import as it is used, and removes the
 // imports nothing uses any more, in every import declaration of the file.
 func (m *migration) fixImports() {
+	uiPath, stylePath := importPath(m.f, uiPath), importPath(m.f, stylePath)
 	after := importUses(m.f)
 	var first, beside *ast.GenDecl // the first import declaration, ui's
 	at := token.NoPos              // where ui's import was

@@ -7,7 +7,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // Pens and fingers come as WM_POINTER messages. The surface leaves a

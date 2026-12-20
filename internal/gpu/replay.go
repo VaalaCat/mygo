@@ -1,6 +1,6 @@
 package gpu
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // Replaying ops. Most of a frame is the last one's: typing into a field
 // changes its line, and the rest of the window draws what it drew. With a

@@ -6,8 +6,8 @@ import (
 	"image/draw"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 const imageTestURL = "art/diagram.png"

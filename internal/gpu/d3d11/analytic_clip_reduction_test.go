@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Fractional viewports can remove whole card corners without a mask, while overlapping antialiasing must keep its original pixel coverage.

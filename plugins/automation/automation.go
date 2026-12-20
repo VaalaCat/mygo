@@ -9,9 +9,9 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/surface"
 )
 
 // init arranges for the content of every native UI window to come to the

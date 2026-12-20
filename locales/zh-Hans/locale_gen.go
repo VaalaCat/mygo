@@ -6,13 +6,13 @@
 // imports it for the app's languages; an app without catalogs imports it
 // itself:
 //
-//	import _ "github.com/egoist/mygo/locales/zh-Hans"
+//	import _ "github.com/VaalaCat/mygo/locales/zh-Hans"
 package zhhans
 
 import (
 	"embed"
 
-	"github.com/egoist/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/l10n"
 )
 
 //go:embed zh-Hans.json

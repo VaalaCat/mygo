@@ -6,7 +6,7 @@ package motion
 import (
 	"io"
 
-	"github.com/egoist/mygo/native"
+	"github.com/VaalaCat/mygo/native"
 )
 
 // Animation draws an animation.

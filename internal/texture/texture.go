@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"weak"
 
-	"github.com/egoist/mygo/internal/imagesrc"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/imagesrc"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 type mark = imagesrc.Mark

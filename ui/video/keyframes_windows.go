@@ -7,7 +7,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Keyframes on Windows: for MP4/MOV files, the sync sample table (stss)

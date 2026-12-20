@@ -3,7 +3,7 @@ package editor
 import (
 	"strings"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/rope"
 )
 
 // Bracket matching, outside strings and comments by the tokens of the

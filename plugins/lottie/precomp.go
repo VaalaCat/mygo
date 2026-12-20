@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // precomp is what a precomposition layer (ty 0) draws: the composition of

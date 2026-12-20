@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // The worker returns even a conversion failure through the UI queue.

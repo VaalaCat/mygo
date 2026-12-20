@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 func TestLayoutZStack(t *testing.T) {

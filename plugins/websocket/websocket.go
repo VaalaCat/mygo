@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/netproxy"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/netproxy"
 )
 
 // Options configure the plugin.

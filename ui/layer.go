@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A layer is a root of elements above the window's content: a popover, a

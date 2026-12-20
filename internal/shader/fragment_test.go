@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir/glsl"
-	"github.com/egoist/mygo/internal/shaderir/hlsl"
-	"github.com/egoist/mygo/internal/shaderir/msl"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir/glsl"
+	"github.com/VaalaCat/mygo/internal/shaderir/hlsl"
+	"github.com/VaalaCat/mygo/internal/shaderir/msl"
 )
 
 // The backends write a shader as a function for the renderers to call,

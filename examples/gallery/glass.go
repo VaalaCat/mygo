@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/egoist/mygo/plugins/glass"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/glass"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 var (

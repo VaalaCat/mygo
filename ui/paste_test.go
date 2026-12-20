@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The Edit menu's Paste, which takes Cmd+V on macOS before the window

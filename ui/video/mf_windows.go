@@ -13,9 +13,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
-	"github.com/egoist/mygo/internal/media"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/d3d11/device"
+	"github.com/VaalaCat/mygo/internal/media"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // On Windows, Media Foundation plays the video: an IMFMediaEngine in

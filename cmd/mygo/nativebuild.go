@@ -19,7 +19,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/VaalaCat/mygo/internal/nativelib"
 )
 
 // cargoTriple returns the Rust target of goos/goarch. Windows libraries

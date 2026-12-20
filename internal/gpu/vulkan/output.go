@@ -2,7 +2,7 @@
 
 package vulkan
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // output is where a window's renderer shows its frames: DMA-BUFs the
 // toolkit composites, or pixels in memory (dmabuf.go).

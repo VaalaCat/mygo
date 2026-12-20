@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/linux"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/linux"
 )
 
 func keyboardState() (state string, restore func()) {

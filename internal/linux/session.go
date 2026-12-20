@@ -9,8 +9,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/sessionproxy"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/sessionproxy"
 )
 
 // Sessions (mygo.Session): a store is a WebKitNetworkSession of its own,

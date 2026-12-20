@@ -37,10 +37,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/appbackend"
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/appbackend"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 var (

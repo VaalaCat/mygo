@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // decimalNode returns the access node of the text input of the decimal

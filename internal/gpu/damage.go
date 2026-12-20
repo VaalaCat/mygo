@@ -5,7 +5,7 @@ import (
 	"image"
 	"slices"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Partial redraws. A frame that changes little of a window (a caret

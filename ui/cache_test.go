@@ -5,8 +5,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // cacheCard is a card with a shadow, text, a gradient and a child beyond

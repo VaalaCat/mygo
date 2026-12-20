@@ -12,17 +12,17 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 
 	// MyGo's own strings in the languages the tests show.
-	_ "github.com/egoist/mygo/locales/ja"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	_ "github.com/egoist/mygo/locales/zh-Hant"
+	_ "github.com/VaalaCat/mygo/locales/ja"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hant"
 )
 
 // localeTest gives a test the app written in langs, the user reading

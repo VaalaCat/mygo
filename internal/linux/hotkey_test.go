@@ -5,7 +5,7 @@ package linux
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/accelerator"
 )
 
 // TestPortalOnX11 binds global shortcuts through the portal under XWayland,

@@ -3,7 +3,7 @@ package ui
 import (
 	"strings"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // liveState is what the live regions of the last tree sent held, which

@@ -6,8 +6,8 @@ import (
 	"encoding/json/v2"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestNetwork(t *testing.T) {

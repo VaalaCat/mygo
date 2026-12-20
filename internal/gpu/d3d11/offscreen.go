@@ -10,7 +10,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // RenderOffscreen draws s with a renderer of its own into a window that

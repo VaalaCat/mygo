@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
 )
 
 // classIdentityCases are the scenes the specialized class shaders and opaque

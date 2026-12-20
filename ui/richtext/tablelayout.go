@@ -7,8 +7,8 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A table is its rows, paragraphs of style Row next to each other, each a

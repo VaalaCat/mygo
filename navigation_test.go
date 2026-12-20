@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // NewTabs needs a tab, and every tab a window; on a desktop, which has

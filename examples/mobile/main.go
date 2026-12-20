@@ -15,23 +15,23 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/plugins/background"
-	"github.com/egoist/mygo/plugins/biometrics"
-	"github.com/egoist/mygo/plugins/camera"
-	"github.com/egoist/mygo/plugins/imagepicker"
-	"github.com/egoist/mygo/plugins/location"
-	"github.com/egoist/mygo/plugins/maps"
-	"github.com/egoist/mygo/plugins/permissionflow"
-	"github.com/egoist/mygo/plugins/preferences"
-	"github.com/egoist/mygo/plugins/sensors"
-	"github.com/egoist/mygo/plugins/sqlite"
-	"github.com/egoist/mygo/plugins/videoplayer"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/mobile"
-	"github.com/egoist/mygo/ui/netimage"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/plugins/background"
+	"github.com/VaalaCat/mygo/plugins/biometrics"
+	"github.com/VaalaCat/mygo/plugins/camera"
+	"github.com/VaalaCat/mygo/plugins/imagepicker"
+	"github.com/VaalaCat/mygo/plugins/location"
+	"github.com/VaalaCat/mygo/plugins/maps"
+	"github.com/VaalaCat/mygo/plugins/permissionflow"
+	"github.com/VaalaCat/mygo/plugins/preferences"
+	"github.com/VaalaCat/mygo/plugins/sensors"
+	"github.com/VaalaCat/mygo/plugins/sqlite"
+	"github.com/VaalaCat/mygo/plugins/videoplayer"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/mobile"
+	"github.com/VaalaCat/mygo/ui/netimage"
 )
 
 type app struct {
@@ -347,7 +347,7 @@ func (a *app) system() {
 			mobile.Section("The system", func() {
 				row(mobile.RowOptions{Title: "Share", Subtitle: "Text and a link", Disclosure: true}, func() {
 					go func() {
-						if err := mygo.Share(mygo.ShareOptions{Text: "Made with MyGo", URL: "https://github.com/egoist/mygo"}); err != nil {
+						if err := mygo.Share(mygo.ShareOptions{Text: "Made with MyGo", URL: "https://github.com/VaalaCat/mygo"}); err != nil {
 							log.Print(err)
 						}
 					}()

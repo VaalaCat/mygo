@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // textAreaStyle is the look of a TextArea: a text input's, with room for
 // a few lines.

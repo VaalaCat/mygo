@@ -27,8 +27,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // updateKeys are the private keys of the public keys updateServer returns.

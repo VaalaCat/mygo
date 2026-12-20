@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // macOS's text fields take Emacs's keys.

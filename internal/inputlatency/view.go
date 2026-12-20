@@ -3,9 +3,9 @@ package main
 import (
 	"strings"
 
-	"github.com/egoist/mygo/plugins/glass"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/glass"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // mode is what the window does, boxes how many boxes heavy draws, and
