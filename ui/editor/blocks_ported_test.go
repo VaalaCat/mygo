@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // accessOf returns the node of the window's accessibility tree with the

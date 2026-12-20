@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // Each side of a border takes its own width, which the content box

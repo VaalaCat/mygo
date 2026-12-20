@@ -198,7 +198,7 @@ func Version() string {
 	}
 	mods := append([]*debug.Module{&bi.Main}, bi.Deps...)
 	for _, m := range mods {
-		if m.Path != "github.com/egoist/mygo" || m.Version == "" {
+		if m.Path != "github.com/VaalaCat/mygo" || m.Version == "" {
 			continue
 		}
 		if m.Replace != nil {

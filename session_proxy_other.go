@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 func supportsSessionProxy() bool { return false }
 func openProxyStore(platform.AppController, platform.DataStoreOptions) (platform.DataStore, error) {

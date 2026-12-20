@@ -9,7 +9,7 @@ import (
 	"iter"
 	"time"
 
-	"github.com/egoist/mygo/native"
+	"github.com/VaalaCat/mygo/native"
 )
 
 // Analyzer reads natural language text.

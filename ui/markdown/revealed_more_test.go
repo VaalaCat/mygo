@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // revealChat is a chat's reply streamed, its time stamp shown below it

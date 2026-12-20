@@ -25,8 +25,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/netproxy"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/netproxy"
 )
 
 // Set by `mygo build` with -ldflags -X when mygo.config.ts configures updates:

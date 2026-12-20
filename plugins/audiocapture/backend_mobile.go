@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // Phones capture audio through the plugin's native code (AVAudioEngine on iOS,

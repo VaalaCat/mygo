@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // ComboboxParts are the parts of a combobox without a look (ComboboxBase).
 // Build the options for its Input with either Popup or Inline and Item.

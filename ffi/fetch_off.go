@@ -2,6 +2,6 @@
 
 package ffi
 
-import "github.com/egoist/mygo/internal/nativelib"
+import "github.com/VaalaCat/mygo/internal/nativelib"
 
 var fetch func(f nativelib.File, path string) error

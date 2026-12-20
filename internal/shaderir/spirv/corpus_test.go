@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 // corpusSource is a shader of the repository's tests.

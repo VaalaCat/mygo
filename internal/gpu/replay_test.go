@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // replayConfigs are the settings of the builders the replay tests build

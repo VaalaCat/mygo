@@ -2,7 +2,7 @@
 // structs, enums and objects cross from one module to the other.
 package uses
 
-import "github.com/egoist/mygo/native/internal/roundtrip"
+import "github.com/VaalaCat/mygo/native/internal/roundtrip"
 
 // Mixer takes roundtrip's values.
 //

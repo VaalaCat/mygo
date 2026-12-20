@@ -21,8 +21,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update/pq"
 )
 
 // Signed updates (mygo.Updater): `mygo keygen` creates the key pair,
@@ -160,11 +160,11 @@ func updateFlags(c *Config, target string) string {
 	if c.Updates == nil {
 		return ""
 	}
-	flags := " -X " + ldflagsQuote("github.com/egoist/mygo.packageUpdateFeed="+c.updateFeed(target)) +
-		" -X github.com/egoist/mygo.packageUpdateKey=" + c.Updates.PublicKey +
-		" -X github.com/egoist/mygo.packageUpdateTarget=" + target
+	flags := " -X " + ldflagsQuote("github.com/VaalaCat/mygo.packageUpdateFeed="+c.updateFeed(target)) +
+		" -X github.com/VaalaCat/mygo.packageUpdateKey=" + c.Updates.PublicKey +
+		" -X github.com/VaalaCat/mygo.packageUpdateTarget=" + target
 	if len(c.Updates.PublicKeys) > 0 {
-		flags += " -X " + ldflagsQuote("github.com/egoist/mygo.packageUpdateKeys="+pq.FormatKeys(c.Updates.PublicKeys))
+		flags += " -X " + ldflagsQuote("github.com/VaalaCat/mygo.packageUpdateKeys="+pq.FormatKeys(c.Updates.PublicKeys))
 	}
 	return flags
 }

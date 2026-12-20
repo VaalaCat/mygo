@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // The toggles that mark their state in a box or a dot (Checkbox,

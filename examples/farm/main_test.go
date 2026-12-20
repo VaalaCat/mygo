@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/plugins/game"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/game"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Tests play no sound: the game is made without its sounds.

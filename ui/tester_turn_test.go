@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
-	sty "github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/wait"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // inTurn counts the parallel tests below using the graph: one at a time.

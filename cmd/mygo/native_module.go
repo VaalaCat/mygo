@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/VaalaCat/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativelib"
 )
 
 // A native module is implemented in Swift, Kotlin, Rust or Zig, in a

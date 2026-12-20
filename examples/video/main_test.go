@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/media/mediatest"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/video"
+	"github.com/VaalaCat/mygo/internal/media/mediatest"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/video"
 )
 
 func TestMain(m *testing.M) { mediatest.Main(m) }

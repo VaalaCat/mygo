@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 // construct is a shader of ui/shader that exercises constructs of the

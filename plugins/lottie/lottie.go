@@ -33,7 +33,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Animation is an immutable decoded Lottie composition. Create one Player per

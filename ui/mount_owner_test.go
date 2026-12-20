@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // A window mounted while a binding runs, as one whose first frame comes

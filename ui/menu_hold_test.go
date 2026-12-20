@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // A menu built from an async value that has not landed holds, as a binding

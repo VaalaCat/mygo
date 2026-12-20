@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/gpu/metal"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/internal/shaderir/interp"
-	"github.com/egoist/mygo/internal/shaderir/msl"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir/interp"
+	"github.com/VaalaCat/mygo/internal/shaderir/msl"
 )
 
 // TestMetal draws a shader with the Metal renderer, its Metal function

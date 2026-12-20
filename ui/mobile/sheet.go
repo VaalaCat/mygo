@@ -3,8 +3,8 @@ package mobile
 import (
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // SheetOptions are how a Sheet rests.

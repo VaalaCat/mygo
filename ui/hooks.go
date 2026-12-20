@@ -3,11 +3,11 @@ package ui
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // What a widget made outside this package needs of the engine beyond

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/command"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/command"
 )
 
 // commandPalette navigates the gallery from anywhere: Cmd+K (Ctrl+K)

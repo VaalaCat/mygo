@@ -5,9 +5,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/transfer"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Every edit of the editor goes through its document, as one of its steps

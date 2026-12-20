@@ -3,8 +3,8 @@ package editor
 import (
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Font is the editor's font: a family, size and weight of a text system's

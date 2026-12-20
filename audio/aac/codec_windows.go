@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/egoist/mygo/audio/mp4"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 const (

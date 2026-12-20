@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Tests of InView ported from before 1.0 (docs/rfc/pre-1.0-tests/motion.md).

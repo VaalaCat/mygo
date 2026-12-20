@@ -410,8 +410,8 @@ package style
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 `)
@@ -510,7 +510,7 @@ import (
 	"testing"
 	"unsafe"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 // TestWordsDecode checks that the attributes sa.PutWords decodes write

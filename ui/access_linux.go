@@ -2,7 +2,7 @@
 
 package ui
 
-import "github.com/egoist/mygo/internal/linux"
+import "github.com/VaalaCat/mygo/internal/linux"
 
 // GTK's surfaces reach assistive technology through a bridge of the
 // backend's (internal/linux/surface_access.go) that only apps drawing

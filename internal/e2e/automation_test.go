@@ -16,11 +16,11 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
-	_ "github.com/egoist/mygo/plugins/automation"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/wait"
+	_ "github.com/VaalaCat/mygo/plugins/automation"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // automationApp is the app TestAutomation and TestAutomationCLI drive

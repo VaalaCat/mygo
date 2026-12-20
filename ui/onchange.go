@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/reactive"
+import "github.com/VaalaCat/mygo/internal/reactive"
 
 // OnChange runs fn after the user changes the value the element edits: a
 // check box or a switch turned, a text typed, a slider moved, an option

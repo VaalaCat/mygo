@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // ownFolder is the name of the user's folder of sockets and locks in the

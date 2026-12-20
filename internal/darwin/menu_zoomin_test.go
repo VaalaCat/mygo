@@ -5,7 +5,7 @@ package darwin
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // TestZoomInTwinShortcut checks that the hidden Cmd+= twin of a "Zoom In"

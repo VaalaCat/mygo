@@ -20,7 +20,7 @@ func TestAliasesListTheirMethods(t *testing.T) {
 	for _, f := range ui {
 		for _, im := range f.Imports {
 			p := strings.Trim(im.Path.Value, `"`)
-			if rest, ok := strings.CutPrefix(p, "github.com/egoist/mygo/internal/"); ok {
+			if rest, ok := strings.CutPrefix(p, "github.com/VaalaCat/mygo/internal/"); ok {
 				name := filepath.Base(p)
 				if im.Name != nil {
 					name = im.Name.Name

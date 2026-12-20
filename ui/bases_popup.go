@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // popupBase is a popup of items the app makes, opening and closing with

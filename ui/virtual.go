@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A virtual container makes only the rows in its view, and a few beyond

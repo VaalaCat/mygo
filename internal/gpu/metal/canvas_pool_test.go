@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestCanvasTexturePooling verifies that sweeping a transient canvas recycles

@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // cstyle is a resolved style: the attributes given an element

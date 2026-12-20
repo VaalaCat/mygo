@@ -3,8 +3,8 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // AccessRole is what an element is to assistive technology. Its methods

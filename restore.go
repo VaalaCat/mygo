@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/egoist/mygo/internal/keepstate"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/keepstate"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // What OnSaveState gives goes in a file of the app's, which the next launch

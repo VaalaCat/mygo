@@ -4,8 +4,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A Frame is the frame of a composition a view shows: its index, counted

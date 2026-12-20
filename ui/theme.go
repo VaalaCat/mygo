@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Theme holds the colors and metrics of a window. Styles name its colors

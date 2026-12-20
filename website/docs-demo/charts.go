@@ -7,9 +7,9 @@ import (
 	"slices"
 	"time"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/chart"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/chart"
 )
 
 // The chart demo's data: visits of a site by month, from two sources, and

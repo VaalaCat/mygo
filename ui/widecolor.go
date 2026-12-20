@@ -5,9 +5,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/widecolor"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/widecolor"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Colors outside the sRGB gamut (style.Oklch, style.P3) paint as their

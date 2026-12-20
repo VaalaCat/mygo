@@ -4,10 +4,10 @@ import (
 	"math"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	s "github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	s "github.com/VaalaCat/mygo/style"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The window shows the demo's frame: the card a little above the middle.

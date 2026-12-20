@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 func dragTester(offset *Signal[Point], o DraggableOptions, clicks *int) *Tester {

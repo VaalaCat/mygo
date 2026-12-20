@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // A memo belongs to the component that made it, and goes with it: kept

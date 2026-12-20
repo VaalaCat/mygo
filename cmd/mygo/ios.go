@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	iosHost "github.com/egoist/mygo/internal/mobile/ios"
+	iosHost "github.com/VaalaCat/mygo/internal/mobile/ios"
 )
 
 // The iOS app is the Swift host (internal/mobile/ios), compiled by swiftc
@@ -109,7 +109,7 @@ func (t *iosToolchain) buildApp(ctx context.Context, c, dc *Config, tk *task, op
 	lib := filepath.Join(work, "libapp.a")
 	ldflags := "-s -w" + packageFlags(dc)
 	if !opts.debug {
-		ldflags += " -X github.com/egoist/mygo.production=1"
+		ldflags += " -X github.com/VaalaCat/mygo.production=1"
 	}
 	ldflags += extraLDFlags()
 	flags := []string{"-trimpath", "-buildmode=c-archive", "-ldflags", ldflags}

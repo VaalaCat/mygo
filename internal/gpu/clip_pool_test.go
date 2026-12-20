@@ -3,7 +3,7 @@ package gpu
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestSharedMasksReusedAcrossCanvasAndMain verifies that an offscreen canvas

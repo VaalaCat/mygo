@@ -4,7 +4,7 @@ import (
 	"sync"
 	"unsafe"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 // Resolved is what attributes set, each property's value once they all

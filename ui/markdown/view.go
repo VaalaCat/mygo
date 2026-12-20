@@ -23,10 +23,10 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/markdown/parser"
 )
 
 // Options are how views show Markdown: their theme, what links and images

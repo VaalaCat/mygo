@@ -1,12 +1,12 @@
 package ui
 
-import "github.com/egoist/mygo/internal/reactive"
+import "github.com/VaalaCat/mygo/internal/reactive"
 
 // Signal holds a value that the elements and memos reading it follow.
 // Get reads it, and subscribes what is being bound or computed; Set
 // changes it, waking what reads it, once per batch of changes.
 //
-// Its methods (go doc github.com/egoist/mygo/internal/reactive.Signal tells more):
+// Its methods (go doc github.com/VaalaCat/mygo/internal/reactive.Signal tells more):
 //
 //	Get() T                 the value, subscribing the binding, memo or effect running
 //	Peek() T                the value, subscribing nothing
@@ -27,7 +27,7 @@ type Signal[T any] = reactive.Signal[T]
 // others that the user may edit: the text of a field seeded from the
 // document, or a selection that a new list resets.
 //
-// Its methods (go doc github.com/egoist/mygo/internal/reactive.Memo tells more):
+// Its methods (go doc github.com/VaalaCat/mygo/internal/reactive.Memo tells more):
 //
 //	Get() T          the value, computed if what it read changed, subscribing what runs
 //	Peek() T         the value, computed if needed, subscribing nothing
@@ -71,7 +71,7 @@ type Selector[K comparable] = reactive.Selector[K]
 // a pointer or a slice a read handed out, is reported as the next Update
 // starts. See docs/ui/data.md.
 //
-// Its methods (go doc github.com/egoist/mygo/internal/reactive.Store tells more):
+// Its methods (go doc github.com/VaalaCat/mygo/internal/reactive.Store tells more):
 //
 //	Get() T                       the value, subscribing what runs to it
 //	Peek() T                      the value, subscribing nothing

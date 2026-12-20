@@ -1,9 +1,9 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Preferences are the desktop's settings that controls and materials
@@ -185,7 +185,7 @@ func (t *Tester) SetPreferences(pr Preferences) {
 
 // Material is what Element.Material fills an element with in place of a
 // background: a look a package paints, as the glass plugin's Liquid Glass
-// (github.com/egoist/mygo/plugins/glass), commonly with Painter.Effect,
+// (github.com/VaalaCat/mygo/plugins/glass), commonly with Painter.Effect,
 // over what the elements under it painted.
 //
 // A material that keeps state for each element it fills, as glass that

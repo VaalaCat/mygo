@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestRingBufferBasicAndWrapAround(t *testing.T) {

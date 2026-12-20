@@ -21,9 +21,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/schemehost"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/schemehost"
 )
 
 // ProtocolModule registers custom URL schemes served by Go.

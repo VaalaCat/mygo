@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	_ "github.com/egoist/mygo/locales/ja"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/i18n"
+	_ "github.com/VaalaCat/mygo/locales/ja"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The wheels of a DatePicker and a TimePicker are named, for screen

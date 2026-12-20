@@ -8,7 +8,7 @@ package imagesrc
 import (
 	"sync"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Source is what ui.Image shows.

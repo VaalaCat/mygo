@@ -1,6 +1,6 @@
 package editor
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 // scrollbar is one of the editor's scroll bars: along the right edge of
 // Box, or its bottom edge when Horizontal, showing View of Content

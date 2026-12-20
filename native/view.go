@@ -1,8 +1,8 @@
 package native
 
 import (
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/viewhost"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/viewhost"
 )
 
 // The windows of apps that use native modules host their views, which

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // File dialogs are GtkFileDialogs, which go through the desktop portal's

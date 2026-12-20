@@ -10,7 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/egoist/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
 )
 
 // resetRegistry forgets the catalogs a test registered.

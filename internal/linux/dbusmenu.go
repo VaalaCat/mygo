@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/image/draw"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // A tray's menu is com.canonical.dbusmenu, which the panel reads and

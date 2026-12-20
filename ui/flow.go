@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // group makes a group node: what Show, For and Dynamic make goes in it,

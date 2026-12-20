@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // showInactiveMaximized is the app of

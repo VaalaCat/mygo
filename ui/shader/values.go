@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Uniform is a uniform variable of a shader, found by its name once

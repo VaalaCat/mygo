@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Pre-1.0's tests of ScrollState and ScrollIntoView (ui/scroll_test.go

@@ -3,8 +3,8 @@ package mobile
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // A progress indicator of unknown length, as ui.Spinner's (min 0, max 1,

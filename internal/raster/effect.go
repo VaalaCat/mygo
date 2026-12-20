@@ -4,7 +4,7 @@ import (
 	"math"
 	"runtime"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // drawer is what draw keeps from scene to scene: the renderers of the

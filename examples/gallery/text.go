@@ -6,8 +6,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 var (
@@ -88,7 +88,7 @@ func (g *gallery) text() {
 			ui.Text("A paragraph is made of ")
 			ui.Text("runs").Style(bold)
 			ui.Text(" that wrap together, with ")
-			ui.Link("links", "https://github.com/egoist/mygo/blob/main/docs/ui/text.md")
+			ui.Link("links", "https://github.com/VaalaCat/mygo/blob/main/docs/ui/text.md")
 			ui.Text(" Tab reaches, an ")
 			ui.Text("abbr.").Style(s.DottedUnderline(true)).Tooltip("An abbreviation, with a tooltip of its own")
 			ui.Text(" and keys such as ")

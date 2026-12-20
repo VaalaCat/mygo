@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 func TestTabletTilt(t *testing.T) {

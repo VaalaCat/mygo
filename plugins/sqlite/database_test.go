@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/plugins/sqlite/internal/sqlitecore"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/plugins/sqlite/internal/sqlitecore"
 )
 
 // needSQLite skips a test in -short mode, and where the plugin's native
