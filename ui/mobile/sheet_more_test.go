@@ -56,3 +56,71 @@ func TestSheetReopens(t *testing.T) {
 		t.Errorf("reopened: open %v, its content shows at %v", open.Peek(), y)
 	}
 }
+
+// TestSheetEntrance checks the first layout and the slide that follows it.
+func TestSheetEntrance(t *testing.T) {
+	ui.TakeTurn(t)
+	for _, tc := range []struct {
+		name    string
+		reduced bool
+	}{
+		{"spring", false},
+		{"reduced motion", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			open := ui.NewSignal(false)
+			var c *ui.Context
+			tt := ui.NewTester(func() {
+				c = ui.Current()
+				Sheet(open, SheetOptions{Label: "panel"}, func() {})
+			}, 400, 800)
+			defer tt.Close()
+			tt.SetReduceMotion(tc.reduced)
+			var first [3]float32
+			for attempt := range 2 {
+				// 1. Open on either side of the frame's timer dispatch.
+				if attempt == 1 {
+					c.After(16*time.Millisecond, func() { open.Set(true) })
+				} else {
+					open.Set(true)
+				}
+				var y [3]float32
+				for frame := range 11 {
+					tt.Frame()
+					if frame%5 == 0 {
+						panel, ok := tt.Find("panel")
+						if !ok {
+							t.Fatal("missing sheet")
+						}
+						y[frame/5] = panel.Y
+					}
+				}
+				if tc.reduced {
+					if y[1] != 400 || y[2] != 400 {
+						t.Fatalf("reduced motion: %v", y)
+					}
+				} else if y[0] != 800 || y[1] >= y[0] || y[2] >= y[1] || y[2] <= 400 {
+					t.Fatalf("expected a slide from below: %v", y)
+				}
+				if attempt == 0 {
+					first = y
+				} else if y != first {
+					t.Fatalf("first %v, reopened %v", first, y)
+				}
+				// 2. Reopen in mid-dismissal, then close and let it leave the window.
+				open.Set(false)
+				tt.Advance(80 * time.Millisecond)
+				open.Set(true)
+				tt.Advance(time.Second)
+				if panel, ok := tt.Find("panel"); !ok || panel.Y < 399 || panel.Y > 401 {
+					t.Fatalf("reopened: %v", panel)
+				}
+				open.Set(false)
+				tt.Advance(time.Second)
+				if _, ok := tt.Find("panel"); ok {
+					t.Fatal("still mounted")
+				}
+			}
+		})
+	}
+}

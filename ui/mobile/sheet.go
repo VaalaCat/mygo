@@ -75,27 +75,21 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 	detent := ui.NewSignal(closed)
 	shown := ui.NewSignal(false)
 	d := newDrag(c, style.Vertical)
-	stop := func() {} // cancels the timer set, as the sheet goes
-	ui.OnCleanup(func() { stop() })
+	// Slide up without overshooting the first detent. Drag and dismiss as usual.
+	entrance := &ui.Transition{Animation: ui.Smooth, Pose: true, Colors: true}
+	transition := func() *ui.Transition {
+		if tr := d.transition(); tr == nil || detent.Get() != 0 {
+			return tr
+		}
+		return entrance
+	}
 	ui.Watch(open.Get, func(o, _ bool) {
 		if o {
 			shown.Set(true)
-			// From below the window, up to the first detent.
-			stop()
-			stop = c.After(time.Millisecond, func() {
-				if open.Peek() {
-					detent.Set(0)
-				}
-			})
 		} else if shown.Peek() {
 			detent.Set(closed)
 			d.stop()
-			stop()
-			stop = c.After(closing, func() {
-				if !open.Peek() {
-					shown.Set(false)
-				}
-			})
+			ui.OnCleanup(c.After(closing, func() { shown.Set(false) }))
 		}
 	})
 	// rest is how far down the panel rests at detent i, in percent of its
@@ -122,14 +116,21 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 					frac -= d.at.Get() / h
 				}
 				return style.Of(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0),
-					style.Background(scrim(frac)), ui.Animate(d.transition()))
+					style.Background(scrim(frac)), ui.Animate(transition()))
 			})).Modal().OverlayShortcut(0, ui.KeyEscape, dismiss).OnClick(dismiss)
 			back.Children(func() {
 				panel = ui.Column().Style(style.Dynamic(func() style.Attr {
 					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(tall()*100)),
 						style.Background(bg), style.Radius(overlayRadius()), shadow,
-						style.Y(d.at.Get()), style.TranslatePercent(0, rest(detent.Get())), style.Scale(1), ui.Animate(d.transition()))
+						style.Y(d.at.Get()), style.TranslatePercent(0, rest(detent.Get())), style.Scale(1), ui.Animate(transition()))
 				})).Role(ui.RoleDialog).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
+				// Start at the first detent after layout, or reverse a dismissal in place.
+				size := panel.Size()
+				ui.Watch(func() bool { return open.Get() && size.Get().Height > 0 }, func(ready, _ bool) {
+					if ready {
+						detent.Set(0)
+					}
+				})
 				d.on(panel)
 				d.bounds = func() (float32, float32) {
 					h := panel.Bounds().H
