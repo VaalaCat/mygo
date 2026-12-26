@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/tsgen/internal/fixture"
+	"github.com/VaalaCat/mygo/internal/tsgen/internal/fixture"
 )
 
 func modelOf(name string, svc any) Service {

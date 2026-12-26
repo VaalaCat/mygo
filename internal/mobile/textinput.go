@@ -3,8 +3,8 @@ package mobile
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // The keyboard edits the document of the input with the focus through its

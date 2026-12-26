@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // The pointer entering a frameless window's content on a resize edge

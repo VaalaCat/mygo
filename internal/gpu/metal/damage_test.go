@@ -8,8 +8,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestPartialFramesMatchWhole draws random scenes changing a little at a

@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // Pinch is two fingers pinching or turning on a touch screen, or on a
 // touchpad (Element.OnPinch).

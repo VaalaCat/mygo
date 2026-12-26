@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // EditableOriginal lets the user type in the old side of a split view,

@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater/internal/frontend"
-	"github.com/egoist/mygo/plugins/updater/internal/markdown"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/plugins/updater/internal/frontend"
+	"github.com/VaalaCat/mygo/plugins/updater/internal/markdown"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // fakeSession is a frontend.Session that records what the window does.

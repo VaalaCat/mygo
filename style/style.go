@@ -5,8 +5,8 @@
 // Apps import it as s, beside package ui:
 //
 //	import (
-//		"github.com/egoist/mygo/ui"
-//		s "github.com/egoist/mygo/style"
+//		"github.com/VaalaCat/mygo/ui"
+//		s "github.com/VaalaCat/mygo/style"
 //	)
 //
 //	var page = s.Of(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(16))
@@ -23,7 +23,7 @@
 // element follows: one binding writing one property.
 package style
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // Length is a size: a number of DIPs (Px), or Percent, Fill or Auto. The
 // zero Length is not set: an attribute given it sets nothing. Attributes

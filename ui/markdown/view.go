@@ -23,10 +23,10 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/markdown/parser"
 )
 
 // Options are how views show Markdown: their theme, what links and images
@@ -206,6 +206,52 @@ type ViewElement struct {
 // that the text that came so far shows: text held back for a sentence, a
 // line or a paragraph to end keeps it false until the stream is done.
 func (v *ViewElement) Revealed() ui.Reader[bool] { return v.revealed }
+
+// ExcerptBounds 返回已排版正文中第一处匹配的局部矩形，不滚动、不改变选区。
+// 参数为渲染后的文字，不含 Markdown 标记；尚未排版或找不到时返回 false。
+func (v *ViewElement) ExcerptBounds(excerpt string) (ui.Rect, bool) {
+	if !v.Valid() || excerpt == "" {
+		return ui.Rect{}, false
+	}
+	var best ui.Rect
+	found := false
+	for _, n := range v.st.elems {
+		if n.row.pass != v.st.pass {
+			continue
+		}
+		if r, ok := n.el.TextMatchBounds(excerpt); ok && (!found || r.Y < best.Y || r.Y == best.Y && r.X < best.X) {
+			best, found = r, true
+		}
+	}
+	if !found {
+		elements := make([]ui.Element, 0, len(v.st.elems))
+		for _, n := range v.st.elems {
+			if n.row.pass == v.st.pass && n.el.Valid() {
+				elements = append(elements, n.el)
+			}
+		}
+		slices.SortFunc(elements, func(a, b ui.Element) int {
+			x, y := v.st.elems[a.ID()], v.st.elems[b.ID()]
+			if x.row.i != y.row.i {
+				return x.row.i - y.row.i
+			}
+			if a.Bounds().Y < b.Bounds().Y {
+				return -1
+			}
+			if a.Bounds().Y > b.Bounds().Y {
+				return 1
+			}
+			return 0
+		})
+		best, found = ui.TextSequenceBounds(elements, excerpt)
+	}
+	if found {
+		b := v.Bounds()
+		best.X -= b.X
+		best.Y -= b.Y
+	}
+	return best, found
+}
 
 // ScrollToAnchor scrolls the scroll containers around the view to bring
 // to their top the heading of the slug name, with or without its "#", or to the block
@@ -524,6 +570,11 @@ type viewInput struct {
 // reveal shows by now.
 func (st *viewState) update(text string, streaming bool) {
 	now := st.c.Now()
+	if st.pass == 0 && streaming {
+		// 初次挂载直接展示已有正文，之后只渐显新追加的内容。
+		st.reveal.src, st.reveal.shown = text, len(text)
+	}
+
 	st.tableStable = len(st.doc.Source())
 	if st.fade != nil && len(st.reveal.marks) != 0 {
 		st.tableStable = st.reveal.marks[0].at

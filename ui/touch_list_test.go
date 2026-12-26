@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // listScrollY returns the vertical scroll offset of a virtual list.

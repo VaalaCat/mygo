@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/gpu/d3d11/device"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // newRendererFor makes a renderer drawing s into a window of its own.

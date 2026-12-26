@@ -15,10 +15,10 @@ import (
 	"log"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/permissionflow"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/plugins/permissionflow"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // row is a permission the system has, and what is known of it.

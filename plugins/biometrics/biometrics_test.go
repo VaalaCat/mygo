@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 func TestClassify(t *testing.T) {

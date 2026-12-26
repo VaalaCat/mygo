@@ -20,7 +20,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // The images in testdata: one.png a code 4 pixels a module, two.png two

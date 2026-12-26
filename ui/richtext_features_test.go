@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A run's FontFeatures reach the shaper as its span's features, in a

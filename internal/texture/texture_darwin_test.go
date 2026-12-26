@@ -8,7 +8,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // newSurface makes a w×h 32-bit BGRA IOSurface filled with b, g, r, a.

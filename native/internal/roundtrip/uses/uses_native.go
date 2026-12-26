@@ -7,8 +7,8 @@ import (
 	_filepath "path/filepath"
 	_runtime "runtime"
 
-	_native "github.com/egoist/mygo/native"
-	"github.com/egoist/mygo/native/internal/roundtrip"
+	_native "github.com/VaalaCat/mygo/native"
+	"github.com/VaalaCat/mygo/native/internal/roundtrip"
 )
 
 // _module describes the module to the runtime.

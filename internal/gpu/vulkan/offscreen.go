@@ -6,7 +6,7 @@ import (
 	"errors"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Offscreen draws frames with a renderer of its own into an image, without

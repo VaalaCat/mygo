@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // scoreboard draws what a video output shows: shapes, a gradient, paths,

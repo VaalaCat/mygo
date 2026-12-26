@@ -1,6 +1,6 @@
 package raster
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // imagePixels draws an unscaled image on whole pixels without bilinear
 // sampling: every sample is exactly one texel. Clips and opacity still

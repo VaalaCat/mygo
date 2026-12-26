@@ -5,11 +5,11 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/i18nlink"
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // splitPanes returns the boxes of a split's panes, labeled a and b.

@@ -9,7 +9,7 @@ package backgroundaudio
 import (
 	"encoding/json"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // EventKind says what happened to the app's audio.

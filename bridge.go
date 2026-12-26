@@ -12,9 +12,9 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/jsexpr"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/jsexpr"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // What windows say to the bridge in their pages, and what they hear from

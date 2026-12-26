@@ -2,7 +2,7 @@
 
 package darwin
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // handleFileChooser is (*window).fileChooser once LinkFileChoosers linked it.
 var handleFileChooser func(w *window, params id, handler uintptr)

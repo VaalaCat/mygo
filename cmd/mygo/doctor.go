@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/nsis"
-	"github.com/egoist/mygo/internal/webview2"
+	"github.com/VaalaCat/mygo/internal/nsis"
+	"github.com/VaalaCat/mygo/internal/webview2"
 )
 
 type doctorStatus string

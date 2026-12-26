@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // scrollbarDrag is a press on a scroll bar.
@@ -950,6 +950,7 @@ func (ed *editor) SetTextSelection(r ui.TextInputRange) {
 	ed.UnmarkText()
 	t := &ed.view.text
 	ed.setSels([]sel{ed.newSel(t.FromUTF16(r.Start), t.FromUTF16(r.End))}, revealFit)
+	ed.afterInput()
 }
 
 func (ed *editor) BoundsForRange(r ui.TextInputRange) (ui.Rect, ui.TextInputRange, bool) {

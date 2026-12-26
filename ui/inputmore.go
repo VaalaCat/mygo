@@ -4,9 +4,9 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // inputExt is what fewer elements do with input than every element does:

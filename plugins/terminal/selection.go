@@ -1,6 +1,6 @@
 package terminal
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 // Selection is a snapshot of the terminal selection, not a clipboard item.
 // The zero value is no selection and no pointer gesture in progress.

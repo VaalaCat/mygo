@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/plugins/terminal/internal/vt"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/terminal/internal/vt"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // viewportText is the text of the rows the viewport shows, and where it is.

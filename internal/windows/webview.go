@@ -21,10 +21,10 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/schemehost"
-	"github.com/egoist/mygo/internal/schemestream"
+	"github.com/VaalaCat/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/schemehost"
+	"github.com/VaalaCat/mygo/internal/schemestream"
 )
 
 // Custom schemes are served from http://<scheme>.localhost/, and their

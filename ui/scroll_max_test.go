@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // A maximum in percent on an axis a parent scrolls is of the scrollport,

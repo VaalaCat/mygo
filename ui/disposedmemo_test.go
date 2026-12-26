@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // sharedView is an object that outlives the views that show it, holding

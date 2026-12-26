@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
-	sty "github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/surface"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // heldSurface is a surface that can be out of sight, counting the frames

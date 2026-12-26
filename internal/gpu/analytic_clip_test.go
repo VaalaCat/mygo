@@ -3,7 +3,7 @@ package gpu
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Transformed content inside a stationary rounded card used to allocate a whole-card mask on every animation frame.

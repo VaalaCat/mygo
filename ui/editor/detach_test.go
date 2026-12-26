@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The pointer moving unpressed over the editor after a press whose release

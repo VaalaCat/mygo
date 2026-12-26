@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/markdown/parser"
 )
 
 const settledDoc = "# Title\n\nSome `code` and a [link](https://example.com \"Example\").\n\n- one\n- two\n- three\n\n1. first\n2. second\n\n```go\nx := 1\n```\n\n> A quote.\n"

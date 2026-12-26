@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // keyRows records which rows report ListRow.Focused, and how often

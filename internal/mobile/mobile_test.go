@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // fakeHost stands for the Swift or Kotlin host: its UI thread is a

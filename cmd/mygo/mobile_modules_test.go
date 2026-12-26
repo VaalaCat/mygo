@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativegen"
 )
 
 // Gradle 9 refuses a project directory it can't write to: the Kotlin of a

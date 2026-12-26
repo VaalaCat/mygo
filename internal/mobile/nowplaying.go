@@ -1,6 +1,6 @@
 package mobile
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // MediaControls is installed by the backgroundaudio plugin.
 var MediaControls func(platform.AppHandler, platform.PluginBackend) platform.NowPlaying

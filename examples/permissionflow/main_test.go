@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/egoist/mygo/plugins/permissionflow"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/permissionflow"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The window lists the permissions with their status, and its buttons ask

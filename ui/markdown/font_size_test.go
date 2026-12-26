@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // everyBlock has a block of each kind, whose sizes are all the theme's.
@@ -144,11 +144,14 @@ func TestViewKeepsStateAsFontSizeChanges(t *testing.T) {
 	}
 
 	var md *ViewElement
+	source := ui.NewSignal("")
 	st := ui.NewTester(func() {
 		follow()
-		md = Stream(ui.NewSignal(strings.Repeat("word ", 200)), ui.NewSignal(false), nil)
+		md = Stream(source, ui.NewSignal(false), nil)
 	}, 600, 800)
 	defer st.Close()
+	st.Frame()
+	source.Set(strings.Repeat("word ", 200))
 	for range 10 {
 		st.Advance(16 * time.Millisecond)
 	}

@@ -14,9 +14,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/pacing"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/pacing"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // TestUncappedSwapChain checks the swap chains of renderers made

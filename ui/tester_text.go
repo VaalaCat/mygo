@@ -1,10 +1,10 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/i18nlink"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // ClickCount presses and releases the pointer at p as the clicks-th click

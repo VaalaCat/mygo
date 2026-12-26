@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // trackTester shows a scroll container 100 high of 20 rows 50 high,
@@ -261,6 +261,41 @@ func TestListGlideFollowsItsItem(t *testing.T) {
 		if first, _ := l.Visible(); items.Peek()[first] != 1500 {
 			t.Errorf("fixed %v: landed on item %d, not 1500", fixed, items.Peek()[first])
 		}
+	}
+}
+
+// Rows that come above while a notch of the wheel is on its way move where
+// it goes with the item it was scrolling to.
+func TestListWheelGlideFollowsItsItem(t *testing.T) {
+	from := func(lo, hi int) []int {
+		var s []int
+		for i := lo; i < hi; i++ {
+			s = append(s, i)
+		}
+		return s
+	}
+	for _, tc := range []struct {
+		name  string
+		above int
+	}{{"nothing comes", 0}, {"rows above", 50}} {
+		t.Run(tc.name, func(t *testing.T) {
+			items := NewSignalFunc(from(1000, 2000), slices.Equal[[]int])
+			var l *ListElement[int, int]
+			tt := NewTester(func() {
+				l = List(items, self, func(int, ListRow) { Box().Style(style.Height(20)) }).Style(style.Padding(0), style.Grow(1))
+			}, 400, 300)
+			l.ScrollTo(500, style.Start) // item 1500
+			tt.Frame()
+			tt.Wheel(Point{X: 200, Y: 150}, 0, -100, false, 0)
+			tt.Advance(30 * time.Millisecond)
+			items.Set(append(from(1000-tc.above, 1000), items.Peek()...))
+			for range 20 {
+				tt.Advance(16 * time.Millisecond)
+			}
+			if first, _ := l.Visible(); items.Peek()[first] != 1495 {
+				t.Errorf("landed on item %d, not 1495", items.Peek()[first])
+			}
+		})
 	}
 }
 

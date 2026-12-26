@@ -11,8 +11,8 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // What the clipboard and drag and drop share in GTK 4: data offered as a

@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/automationdiscovery"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/automationdiscovery"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // fakeDriver records what requests ask of the app.

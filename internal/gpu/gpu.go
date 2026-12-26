@@ -34,7 +34,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // GoBytes returns the Go declaration of a variable name holding b, as
@@ -91,7 +91,9 @@ type Instance struct {
 	// the clip rectangle cut by the shader, 1 a cached clip mask, 2 a hard
 	// clip over a masked one, and 3 none, as the builder found the clip's
 	// rectangle to hold the whole quad with room for the antialiasing (see
-	// markFill): the shaders then skip computing it.
+	// markFill): the shaders then skip computing it. In GL mode 3 with a nonzero
+	// Transform2.w clips in local coordinates: -1 for the card alone,
+	// its radius for a card with an inner viewport (LocalClips).
 	// Transform2 holds the projective row's g and h, the frame point of
 	// local (x, y) being Transform0's and Transform1's dot products with
 	// (x, y, 1) over g*x + h*y + 1, or g*x + h*y - 1 when Transform2.z is
@@ -294,6 +296,8 @@ type Builder struct {
 	GeneralFill, NoClipSkip bool
 	// ClipSkip enables the clip-coverage flag understood by the Metal shader.
 	ClipSkip bool
+	// LocalClips lets GL cut a rounded clip that stretches with the drawing.
+	LocalClips bool
 	// NoShareClips keeps each clip's scissor rectangle for the batches of
 	// what it holds, where sharedScissor would give them the frame's, for
 	// tests and measurements that compare the two.
@@ -1520,7 +1524,7 @@ const shareMax = shadowSplitMin
 // of the scissor rectangle the viewport gives it.
 func (b *Builder) sharedScissor(in *Instance, m scene.Affine, sc Scissor) Scissor {
 	frame := b.stack[0].scissor
-	if sc == frame || b.split || b.NoShareClips || b.preparedMask != 0 || in.Transform1[3] == 1 || in.Transform1[3] == 2 {
+	if sc == frame || b.split || b.NoShareClips || b.preparedMask != 0 || in.Transform1[3] == 1 || in.Transform1[3] == 2 || in.Transform1[3] == 3 && m.Set {
 		return sc
 	}
 	// The pixels of the quad, as the vertex shader grows it, and those a

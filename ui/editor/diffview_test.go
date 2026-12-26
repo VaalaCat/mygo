@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/diff"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/diff"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // checkHunks checks that hunks turn old's lines into new's.
@@ -2335,5 +2335,157 @@ func TestDiffPartsStayUnderThePointer(t *testing.T) {
 	tt.Frame()
 	if d.elems[fmt.Sprint("gutter button ", DiffNew, " ", 2)] != nil {
 		t.Fatal("the gutter button stayed as the pointer left it")
+	}
+}
+
+func TestDiffSelectionSwitch(t *testing.T) {
+	for _, side := range []DiffSide{DiffOld, DiffNew} {
+		d := &DiffState{Old: NewBuffer("abcdefghi\n"), New: NewBuffer("ABCDEFGHI\n"), Layout: DiffSplit, LineSelection: true, ExpandUnchanged: true}
+		tt := newTester(func() { DiffView(d).Style(fillStyle) }, 800, 240)
+		tt.Frame()
+		ed := &d.eds[side]
+		y := ed.r.Y + ed.view.lineHeight/2
+		x := ed.r.X + ed.textX + 2
+		selectText := func() { tt.Press(x, y); tt.Move(x+32, y); tt.Release(x+32, y) }
+		selectText()
+		sels, got := d.ActiveSelections()
+		if got != side || len(sels) != 1 || sels[0].Head == sels[0].Anchor {
+			t.Fatalf("side %v got %v %v", side, sels, got)
+		}
+		g := d.SelectionGeometry()
+		if !g.Released || g.Release.X != x+32 || g.Caret.H <= 0 || g.Caret.X < x {
+			t.Fatalf("geometry %+v", g)
+		}
+		tt.ClickAt(ed.r.X+ed.gutterW-8, y)
+		if r, ok := d.SelectedLines(); !ok || r.Side != side {
+			t.Fatalf("line %v %t", r, ok)
+		}
+		if sels, _ := d.ActiveSelections(); len(sels) > 0 && sels[0].Head != sels[0].Anchor {
+			t.Errorf("gutter left selection %v", sels)
+		}
+		if !d.SelectionGeometry().Released {
+			t.Error("missing gutter release")
+		}
+		selectText()
+		if _, ok := d.SelectedLines(); ok {
+			t.Error("text left gutter selected")
+		}
+		d.Focus()
+		tt.Frame()
+		if !ed.focused {
+			t.Error("active side not focused")
+		}
+	}
+}
+
+func TestDiffWheelOverSeparator(t *testing.T) {
+	for _, layout := range []DiffLayout{DiffSplit, DiffUnified} {
+		a, b := "", ""
+		for i := range 100 {
+			a += fmt.Sprintf("line %d\n", i)
+			if i%10 == 5 {
+				b += "changed\n"
+			} else {
+				b += fmt.Sprintf("line %d\n", i)
+			}
+		}
+		d := &DiffState{Old: NewBuffer(a), New: NewBuffer(b), Layout: layout}
+		d.RenderSeparator = func(el ui.Element, _ *DiffSeparator) { el.Label("gap") }
+		tt := newTester(func() { DiffView(d).Style(fillStyle) }, 800, 300)
+		tt.Frame()
+		r, ok := tt.Find("gap")
+		if !ok {
+			t.Fatal("missing gap")
+		}
+		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 40)
+		if d.ScrollY() <= 0 {
+			t.Errorf("layout %v did not scroll", layout)
+		}
+	}
+}
+
+// Each reader must work alone: a view may only care about the selected lines.
+func TestDiffReactiveSelections(t *testing.T) {
+	d := &DiffState{Old: NewBuffer("abcdefghi\nsecond\n"), New: NewBuffer("ABCDEFGHI\nsecond\n"), Layout: DiffSplit, ExpandUnchanged: true, LineSelection: true}
+	var calls [3]int
+	var selections []Selection
+	var side DiffSide
+	var geometry ui.SelectionGeometry
+	var line DiffLineRange
+	var selected bool
+	tt := newTester(func() {
+		DiffView(d).Style(fillStyle)
+		ui.Effect(func() { calls[0]++; selections, side = d.ActiveSelections() })
+		ui.Effect(func() { calls[1]++; geometry = d.SelectionGeometry() })
+		ui.Effect(func() { calls[2]++; line, selected = d.SelectedLines() })
+	}, 800, 240)
+	tt.Frame()
+	if side != DiffNew || selected {
+		t.Fatal("bad initial selection")
+	}
+	check := func(before [3]int) {
+		t.Helper()
+		for i, v := range before {
+			if calls[i] <= v {
+				t.Fatalf("reader %d did not run: %v -> %v", i, before, calls)
+			}
+		}
+	}
+	for _, want := range []DiffSide{DiffOld, DiffNew} {
+		ed := &d.eds[want]
+		x, y := ed.r.X+ed.textX+2, ed.r.Y+ed.view.lineHeight/2
+		before := calls
+		tt.Press(x, y)
+		tt.Move(x+32, y)
+		tt.Release(x+32, y)
+		check(before)
+		if side != want || !geometry.Released || geometry.Dragging || len(selections) != 1 || selections[0].Head == selections[0].Anchor {
+			t.Fatalf("drag: %v %v %+v", side, selections, geometry)
+		}
+		before = calls
+		d.GoToHunk(0)
+		tt.Frame()
+		check(before)
+		if selections[0].Head != selections[0].Anchor || geometry.Released {
+			t.Fatal("jump left selection")
+		}
+		before = calls
+		tt.ClickAt(ed.r.X+ed.gutterW-8, y)
+		check(before)
+		if !selected || line.Side != want || !geometry.Released {
+			t.Fatalf("gutter: %+v %v %+v", line, selected, geometry)
+		}
+		before = calls
+		d.SetSelectedLines(DiffLineRange{Side: want, Start: 1, End: 1}, true)
+		tt.Frame()
+		check(before)
+		if line.Start != 1 {
+			t.Fatal(line)
+		}
+		before = calls
+		d.SetSelectedLines(DiffLineRange{}, false)
+		tt.Frame()
+		check(before)
+		if selected || geometry.Released {
+			t.Fatal("clear left selection")
+		}
+	}
+}
+
+func TestDiffContextMenu(t *testing.T) {
+	for _, side := range []DiffSide{DiffOld, DiffNew} {
+		d := &DiffState{Old: NewBuffer("old"), New: NewBuffer("new"), Layout: DiffSplit, ExpandUnchanged: true}
+		chosen := false
+		d.ContextMenu = func(m *ui.Menu) { m.Item("Comment").OnClick(func() { chosen = true }) }
+		tt := newTester(func() { ui.Current().SetMenuPresentation(ui.PopoverMenus); DiffView(d).Style(fillStyle) }, 800, 540)
+		tt.Frame()
+		ed := &d.eds[side]
+		tt.RightClickAt(ui.Point{X: ed.r.X + ed.textX + 2, Y: ed.r.Y + ed.view.lineHeight/2})
+		if !tt.HasText("Select All") {
+			t.Fatalf("side %v menu: %v text: %v rect: %v", side, tt.Menu(), tt.Texts(), ed.r)
+		}
+		if err := tt.Click("Comment"); err != nil || !chosen {
+			t.Fatalf("side %v: chosen=%v err=%v", side, chosen, err)
+		}
 	}
 }

@@ -3,13 +3,14 @@ package ui
 import (
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // SelectedText is the part of a paragraph that the selection of a
@@ -50,6 +51,8 @@ type selScope struct {
 	start         [2]textPoint
 	unit          int
 	dragging      bool
+	release       Point
+	released      bool
 	// edge scrolls the container around while the pointer drags near its
 	// edges.
 	edge edgeScroll
@@ -454,6 +457,7 @@ func (sc *selScope) pointer(ev PointerEvent) {
 		if ev.Mods&Shift == 0 || sc.index(sc.anchor.id) < 0 {
 			sc.anchor = at
 		}
+		sc.released = false
 		sc.caret, sc.unit, sc.dragging, sc.goal = at, max(1, min(ev.Clicks, 3)), true, false
 		if sc.unit > 1 {
 			a, b := sc.unitAt(at, sc.unit)
@@ -470,6 +474,7 @@ func (sc *selScope) pointer(ev PointerEvent) {
 	case PointerRelease, PointerCancel:
 		if sc.dragging {
 			sc.dragging = false
+			sc.release, sc.released = p, ev.Kind == PointerRelease
 			sc.sync()
 		}
 	}
@@ -586,6 +591,7 @@ func (sc *selScope) Command(name string, run bool) bool {
 		}
 		if run {
 			last := list[len(list)-1]
+			sc.released = false
 			sc.anchor, sc.caret, sc.goal = textPoint{list[0], 0}, textPoint{last, sc.runes(last)}, false
 			sc.sync()
 		}
@@ -678,6 +684,7 @@ func (sc *selScope) key(k KeyEvent) bool {
 	default:
 		return false
 	}
+	sc.released = false
 	sc.caret = c
 	sc.sync()
 	return true
@@ -899,4 +906,152 @@ func (el Element) Selecting() bool {
 		return w.selectable && w.isSelecting()
 	}
 	return false
+}
+
+// SelectionGeometry describes the active end of a selection in window DIPs.
+// Release is the last pointer release that made it, if Released. A caret
+// of zero height has no visible row, as for a collapsed line.
+type SelectionGeometry struct {
+	Caret              Rect
+	Release            Point
+	Released, Dragging bool
+}
+
+// SelectionGeometry returns the selection of a Selectable container in
+// window coordinates, or zero for no selection. It tracks selection changes.
+func (el Element) SelectionGeometry() SelectionGeometry {
+	id := el.node()
+	if id == 0 {
+		return SelectionGeometry{}
+	}
+	sc := el.c.e.ext[id].scoped()
+	if sc == nil || sc.off {
+		return SelectionGeometry{}
+	}
+	sc.read()
+	if _, _, ok := sc.bounds(); !ok {
+		return SelectionGeometry{}
+	}
+	return SelectionGeometry{Caret: sc.caretRect(sc.caret), Release: sc.release, Released: sc.released, Dragging: sc.dragging}
+}
+
+// caretRect locates either end of a selection in content coordinates.
+func (sc *selScope) caretRect(at textPoint) Rect {
+	lay, ox, oy := sc.layout(at.id)
+	x, y, h := lay.Caret(min(at.at, sc.runes(at.id)))
+	return sc.e.posedRect(at.id, Rect{ox + x, oy + y, 1, h})
+}
+
+// TextMatchBounds 返回已排版文本中第一处匹配的窗口坐标，未排版或未匹配时返回 false。
+func (el Element) TextMatchBounds(excerpt string) (Rect, bool) {
+	id := el.node()
+	if id == 0 || excerpt == "" {
+		return Rect{}, false
+	}
+	src := el.c.e.texts[id]
+	at := strings.Index(src, excerpt)
+	if at < 0 {
+		return Rect{}, false
+	}
+	start := utf8.RuneCountInString(src[:at])
+	return el.textRangeBounds(start, start+utf8.RuneCountInString(excerpt))
+}
+
+// TextSequenceBounds 按传入的显示顺序匹配跨节点摘录，连续空白与节点分隔均按一个空格处理。
+func TextSequenceBounds(elements []Element, excerpt string) (Rect, bool) {
+	needle := strings.Join(strings.Fields(excerpt), " ")
+	if needle == "" {
+		return Rect{}, false
+	}
+	// 各段非空白文字保留原节点和字符偏移，命中后再取已排版的选区矩形。
+	type word struct{ index, offset, start, end int }
+	var words []word
+	var text strings.Builder
+	for i, el := range elements {
+		id := el.node()
+		if id == 0 {
+			continue
+		}
+		src := el.c.e.texts[id]
+		at := 0
+		for len(src) > 0 {
+			n := strings.IndexFunc(src, func(r rune) bool { return !unicode.IsSpace(r) })
+			if n < 0 {
+				break
+			}
+			at += utf8.RuneCountInString(src[:n])
+			src = src[n:]
+			n = strings.IndexFunc(src, unicode.IsSpace)
+			if n < 0 {
+				n = len(src)
+			}
+			if text.Len() > 0 {
+				text.WriteByte(' ')
+			}
+			start := text.Len()
+			text.WriteString(src[:n])
+			words = append(words, word{i, at, start, text.Len()})
+			at += utf8.RuneCountInString(src[:n])
+			src = src[n:]
+		}
+	}
+	src := text.String()
+	a := strings.Index(src, needle)
+	if a < 0 {
+		return Rect{}, false
+	}
+	b := a + len(needle)
+	var bounds Rect
+	found := false
+	for i := 0; i < len(words); i++ {
+		w := words[i]
+		if w.end <= a {
+			continue
+		}
+		if w.start >= b {
+			break
+		}
+		start := w.offset + utf8.RuneCountInString(src[w.start:max(w.start, a)])
+		for i+1 < len(words) && words[i+1].index == w.index && words[i+1].start < b {
+			i++
+		}
+		z := words[i]
+		end := z.offset + utf8.RuneCountInString(src[z.start:min(b, z.end)])
+		r, ok := elements[w.index].textRangeBounds(start, end)
+		if !ok {
+			return Rect{}, false
+		}
+		if !found {
+			bounds, found = r, true
+			continue
+		}
+		x, y := min(bounds.X, r.X), min(bounds.Y, r.Y)
+		bounds = Rect{x, y, max(bounds.X+bounds.W, r.X+r.W) - x, max(bounds.Y+bounds.H, r.Y+r.H) - y}
+	}
+	return bounds, found
+}
+
+func (el Element) textRangeBounds(start, end int) (Rect, bool) {
+	id := el.node()
+	e := el.c.e
+	if e.n(id).kind != kindText || !e.n(id).laid {
+		return Rect{}, false
+	}
+	lay := e.tcache[id].l
+	if lay == nil {
+		return Rect{}, false
+	}
+	rs := lay.Selection(start, end)
+	if len(rs) == 0 {
+		return Rect{}, false
+	}
+	r := rs[0]
+	for _, q := range rs[1:] {
+		x, y := min(r.X, q.X), min(r.Y, q.Y)
+		r.W, r.H = max(r.X+r.W, q.X+q.W)-x, max(r.Y+r.H, q.Y+q.H)-y
+		r.X, r.Y = x, y
+	}
+	b := e.absRect(id)
+	l, t, _, _ := e.style(id).edges()
+	return e.posedRect(id, Rect{b.X + l + r.X, b.Y + t + r.Y, r.W, r.H}), true
 }

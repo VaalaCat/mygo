@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Blur is a backdrop blur, a ui.Material: what was painted under the

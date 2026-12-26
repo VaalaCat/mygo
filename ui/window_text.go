@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/text"
+import "github.com/VaalaCat/mygo/internal/text"
 
 // openHosts are the windows of package ui open, from AttachContent until
 // they detach. On the main thread.

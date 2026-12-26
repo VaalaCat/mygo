@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/automationcli"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/automationcli"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // TestAutomationCLI drives automationApp with mygo-automation's commands,

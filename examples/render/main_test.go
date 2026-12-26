@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/egoist/mygo/plugins/render"
+	"github.com/VaalaCat/mygo/plugins/render"
 )
 
 // The promo's scenes draw where they should.

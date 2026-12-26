@@ -1,7 +1,7 @@
 // Package aiff decodes uncompressed AIFF and AIFF-C files for package audio.
 // Import it for its side effect:
 //
-//	import _ "github.com/egoist/mygo/audio/aiff"
+//	import _ "github.com/VaalaCat/mygo/audio/aiff"
 package aiff
 
 import (
@@ -11,7 +11,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/VaalaCat/mygo/audio"
 )
 
 func init() {

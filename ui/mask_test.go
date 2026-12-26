@@ -4,8 +4,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // clipView is a white window with a red box of 100×60 at (20, 20), with

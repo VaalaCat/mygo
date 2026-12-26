@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // The shared text system lets go of its layouts and glyph atlases once the

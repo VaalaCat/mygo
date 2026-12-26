@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // ints returns the items 0 to n-1.
@@ -26,6 +26,68 @@ func varied(i int) float32 { return float32(20 + (i*7)%23) }
 
 // textRow makes a row showing "Row i".
 func textRow(i int, r ListRow) { Textf("Row %d", i) }
+
+// TestListPinStartResize 验证视口变化时仅为已贴底的列表重新对齐终点。
+func TestListPinStartResize(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		history, resume bool
+	}{
+		{name: "pinned"},
+		{name: "reading history", history: true},
+		{name: "following after jump", resume: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// 1. 提问和回复共高 250，输入框占用底部 80。
+			reply := NewSignal(float32(200))
+			var list *ListElement[int, int]
+			tt := NewTester(func() {
+				list = List(ints(10), self, func(i int, _ ListRow) {
+					if i == 9 {
+						Box().Style(style.Height(reply))
+					} else {
+						Box().Style(style.Height(50))
+					}
+				}).Style(laFlat, style.Height(style.Fill), style.PaddingBottom(80), style.Gap(0)).RowStyle(laFlat).
+					FollowEnd().FollowAnimation(Snappy).PinStart(func() (int, bool) { return 8, true })
+			}, 300, 400)
+			defer tt.Close()
+			list.ScrollTo(8, style.Start)
+			tt.Frame()
+			if tc.history {
+				list.ScrollBy(-50)
+			} else if tc.resume {
+				list.ScrollToEnd()
+			}
+			tt.Frame()
+
+			// 2. 键盘升降时先消耗本轮留白，再逐帧移动正文；翻看历史时保持原位。
+			for _, bottom := range []float32{20, 70, 120, 170, 120, 70, 20} {
+				tt.SetInsets(0, 0, bottom, 0)
+				want := min(float32(250), 400-bottom-80)
+				if tc.history {
+					want = 300
+				}
+				r, ok := rowBox(list, 9)
+				if !ok || r.Y+r.H != want || list.AtEnd() == tc.history {
+					t.Fatalf("bottom=%g reply=%v want end=%g atEnd=%v", bottom, r, want, list.AtEnd())
+				}
+			}
+			// 3. 只有主动回底后，回复继续增长才会带动提问上移。
+			reply.Set(350)
+			tt.Advance(time.Second)
+			want := float32(0)
+			if tc.history {
+				want = 50
+			} else if tc.resume {
+				want = -100
+			}
+			if r, ok := rowBox(list, 8); !ok || r.Y != want || list.AtEnd() != tc.resume {
+				t.Fatalf("question=%v want top=%g atEnd=%v", r, want, list.AtEnd())
+			}
+		})
+	}
+}
 
 // Scrolling to the end of a list whose rows are all zero high mounts
 // a bounded number of rows in the frame, not one per row above the
@@ -571,6 +633,34 @@ func TestListRowsFollowTheirIndexes(t *testing.T) {
 	}
 }
 
+func TestListFocusedRowIndexAfterPrepend(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		rows []string
+		want string
+	}{
+		{"one row", []string{"b", "c"}, "1c"},
+		{"two rows", []string{"a", "b", "c"}, "2c"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			items := NewSignalFunc([]string{"c"}, nil)
+			tt := NewTester(func() {
+				List(items, func(s string) string { return s }, func(s string, r ListRow) {
+					Button(func() string { return fmt.Sprint(r.Index(), s) })
+				})
+			}, 300, 400)
+			if err := tt.Focus("0c"); err != nil {
+				t.Fatal(err)
+			}
+			items.Set(tc.rows)
+			tt.Frame()
+			if !tt.HasText(tc.want) {
+				t.Fatalf("want %q, got %q", tc.want, tt.Texts())
+			}
+		})
+	}
+}
+
 func TestListSelection(t *testing.T) {
 	sel := NewSignal(-1)
 	activated := []int{}
@@ -1038,6 +1128,105 @@ func TestListRowsTakePressesWhenUsed(t *testing.T) {
 		case choose && (sel.Peek() != 1 || presses != 0):
 			t.Errorf("a list choosing rows chose %d and saw %d presses, want row 1 and none", sel.Peek(), presses)
 		}
+	}
+}
+
+// TestListRestoreScrollAt restores the visible part of a row when its index changes.
+func TestListRestoreScrollAt(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		first, next []int
+		key         int
+		drag        float32
+	}{
+		{"rotated tail page", ints(50)[1:49], ints(50)[2:], 29, 174},
+		{"prepended history", ints(50)[20:], ints(50), 29, 174},
+		{"short list", []int{8, 9}, []int{7, 8, 9}, 9, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			withOverscroll(t, overscrollStretch)
+			page := NewSignal(0)
+			state := NewScrollState()
+			var l *ListElement[int, int]
+			mountedOld := 0
+			tt := NewTester(func() {
+				DynamicOn(page.Get, func(p int) {
+					if p == 1 {
+						Text("another conversation")
+						return
+					}
+					rows := tc.first
+					if p == 2 {
+						rows = tc.next
+					}
+					l = List(rows, self, func(i int, _ ListRow) {
+						if p == 2 && i < tc.key-1 {
+							mountedOld++
+						}
+						if i == tc.key && tc.drag != 0 {
+							Column().Children(func() {
+								for j := range 14 {
+									Textf("passage %d", j).Style(style.Height(44))
+								}
+							})
+						} else {
+							Textf("row %d", i).Style(style.Height(38))
+						}
+					}).Style(laFlat, style.Height(style.Fill), style.Justify(style.End)).RowStyle(laFlat).FollowEnd()
+					if p == 0 {
+						l.TrackScroll(state)
+					} else {
+						l.RestoreScrollAt(slices.Index(rows, tc.key), state)
+					}
+				})
+			}, 360, 330)
+			defer tt.Close()
+			name := fmt.Sprintf("row %d", tc.key)
+			if tc.drag != 0 {
+				l.ScrollTo(slices.Index(tc.first, tc.key), style.Start)
+				tt.Frame()
+				p := Point{180, 245}
+				tt.FingerDown(p)
+				p.Y -= tc.drag
+				tt.FingerMove(p)
+				tt.Advance(220 * time.Millisecond)
+				tt.FingerUp(p)
+				tt.Advance(time.Second)
+				name = "passage 4"
+			}
+			before, ok := tt.Find(name)
+			if !ok {
+				t.Fatalf("setup missing %q", name)
+			}
+			page.Set(1)
+			tt.Frame()
+			page.Set(2)
+			tt.Frame()
+			after, ok := tt.Find(name)
+			if tc.drag != 0 && (!ok || abs32(after.Y-before.Y) > .5 || l.AtEnd()) {
+				t.Fatalf("%q moved from %v to %v; present=%t atEnd=%t", name, before, after, ok, l.AtEnd())
+			}
+			if tc.drag == 0 && (!ok || abs32(after.Y-before.Y) > .5 || !l.AtEnd()) {
+				t.Fatalf("short list changed its end: %v → %v; present=%t atEnd=%t", before, after, ok, l.AtEnd())
+			}
+			if tc.drag == 0 {
+				return
+			}
+			if mountedOld > 2 {
+				t.Fatalf("restore mounted %d distant rows", mountedOld)
+			}
+			y := state.Y()
+			p := Point{180, 240}
+			tt.FingerDown(p)
+			p.Y -= 36
+			tt.FingerMove(p)
+			tt.Advance(220 * time.Millisecond)
+			tt.FingerUp(p)
+			tt.Frame()
+			if state.Y() <= y {
+				t.Fatalf("state stopped tracking: %g → %g", y, state.Y())
+			}
+		})
 	}
 }
 

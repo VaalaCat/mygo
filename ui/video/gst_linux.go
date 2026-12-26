@@ -15,9 +15,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/gpu/vulkan"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/gpu/vulkan"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // On Linux, GStreamer plays the video: a playbin, which demuxes, decodes

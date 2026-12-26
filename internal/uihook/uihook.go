@@ -4,7 +4,7 @@
 // with Tester.AccessAll. Apps link none of it: a Tester sets it.
 package uihook
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // Tree is set by package ui as a Tester is made.
 var Tree func(tester any) *platform.AccessTree

@@ -5,7 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // flingRecorder is a window whose content takes the scrolling of a finger
@@ -183,6 +184,122 @@ func TestFlingAndroidIntoEnd(t *testing.T) {
 	}
 	if o := tt.e.touch.(*fingers).overOf(sv.id); o != nil && o.over != ([2]float32{}) {
 		t.Errorf("settled stretched by %v", o.over)
+	}
+}
+
+// TestBounceReversedRelease 检查手指在边界拉伸中反向松手后只回到原边界。
+func TestBounceReversedRelease(t *testing.T) {
+	for _, mode := range []struct {
+		name string
+		kind overscroll
+	}{{"Android", overscrollStretch}, {"iOS", overscrollBounce}} {
+		for _, view := range []struct {
+			name string
+			list bool
+		}{{"scroll-view", false}, {"list", true}} {
+			for _, edge := range []struct {
+				name      string
+				direction float64
+			}{{"top", 1}, {"bottom", -1}} {
+				t.Run(mode.name+"/"+view.name+"/"+edge.name, func(t *testing.T) {
+					// 1. 在实际滚动容器中定位手势起点。
+					withOverscroll(t, mode.kind)
+					var viewport Element
+					var list *ListElement[int, int]
+					var tt *Tester
+					if view.list {
+						rows := make([]int, 29)
+						for i := range rows {
+							rows[i] = i
+						}
+						tt = NewTester(func() {
+							list = List(rows, func(i int) int { return i }, func(int, ListRow) {
+								Box().Style(style.Height(50))
+							}).RowHeight(50)
+							viewport = list.Element
+						}, 390, 740)
+					} else {
+						tt = NewTester(tallScroller(&viewport, 1450), 390, 740)
+					}
+					defer tt.Close()
+					tt.SetScale(2.75)
+					tt.e.enableTouch()
+					f := tt.e.touch.(*fingers)
+					position := func() float64 {
+						if list != nil {
+							off, _, _ := list.v.bar()
+							return off
+						}
+						y, _ := scrollOf(tt, viewport)
+						return float64(y)
+					}
+					if edge.direction < 0 {
+						if list == nil {
+							viewport.ScrollTo(0, 710)
+						} else {
+							list.ScrollToEnd()
+						}
+						tt.Frame()
+					}
+					atEdge := position()
+
+					// 2. 越界后快速反向，保留少量拉伸再松手。
+					send := func(kind platform.SurfaceEventKind, offset, at float64) {
+						tt.Advance(8 * time.Millisecond)
+						tt.e.event(platform.SurfaceEvent{Kind: kind, X: 190, Y: 340 + edge.direction*offset, Touch: true, TouchTime: at})
+						tt.Frame()
+					}
+					send(platform.PointerDown, 0, 1)
+					for i := 1; i <= 5; i++ {
+						send(platform.PointerMove, float64(i)*24, 1+float64(i)*0.010)
+					}
+					for i := 1; i <= 3; i++ {
+						send(platform.PointerMove, 120-float64(i)*33, 1.05+float64(i)*0.010)
+					}
+					o := f.overOf(viewport.id)
+					if o == nil || float64(o.over[1])*edge.direction >= 0 || position() != atEdge {
+						t.Fatal("松手前应停在原边界且仍有拉伸")
+					}
+					// 3. 检查松手当帧和后续帧没有换边拉伸，最终回到原位。
+					send(platform.PointerUp, 21, 1.085)
+					for frame := range 60 {
+						if float64(o.over[1])*edge.direction > 0 || position() != atEdge {
+							t.Fatalf("第 %d 帧跨过边界：拉伸 %.2f，滚动位置 %.2f", frame, o.over[1], position())
+						}
+						tt.Advance(16 * time.Millisecond)
+					}
+					if o.over[1] != 0 || o.v[1] != 0 {
+						t.Fatalf("未落回边界：拉伸 %.2f，速度 %.2f", o.over[1], o.v[1])
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestBounceBandSlope 检查松手时的速度比例与手指移动最后一小段的距离一致。
+func TestBounceBandSlope(t *testing.T) {
+	for _, mode := range []struct {
+		name string
+		kind overscroll
+	}{{"Android", overscrollStretch}, {"iOS", overscrollBounce}} {
+		t.Run(mode.name, func(t *testing.T) {
+			withOverscroll(t, mode.kind)
+			var sv Element
+			tt := NewTester(tallScroller(&sv, 1450), 390, 740)
+			defer tt.Close()
+			tt.e.enableTouch()
+			f := tt.e.touch.(*fingers)
+			dim := f.bandDim(sv.id, 1)
+			o := f.state(sv.id)
+			for _, raw := range []float32{-112, 13} {
+				o.raw[1] = raw
+				want := (rubberband(raw+1, dim) - rubberband(raw-1, dim)) / 2
+				if got := o.bandSlope(1, f, sv.id); abs32(got-want) > 0.001 {
+					t.Errorf("越界 %.0f：松手速度比例 %.3f，拖动速度比例 %.3f", raw, got, want)
+				}
+			}
+		})
 	}
 }
 
@@ -482,9 +599,9 @@ func TestTouchPansOnScroll(t *testing.T) {
 		}
 		dy += ev.DY
 	}
-	// The first move only starts the pan, past the slop.
-	if dy != 100 {
-		t.Errorf("a finger going up 120 scrolled %v, want 100", dy)
+	// Only the touch slop is subtracted from the first move.
+	if want := 120 - tt.e.touch.(*fingers).slop(); dy != want {
+		t.Errorf("a finger going up 120 scrolled %v, want %v", dy, want)
 	}
 	heard = nil
 	tt.FingerUp(Point{100, 60})

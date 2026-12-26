@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 var update = flag.Bool("update", false, "write generated files again")

@@ -3,7 +3,7 @@ package gputest
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // LargeImage checks that an image of 4×h pixels, taller than a

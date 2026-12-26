@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // tableFile is a file of the table on the List page.
@@ -302,7 +302,7 @@ func (g *gallery) chatCard() {
 		ui.Row().Style(row).Children(func() {
 			ui.TextInput(draft).Placeholder("Message").OnSubmit(send).Label("Message").Style(chatInput)
 			ui.Button("Send").Disabled(func() bool { return strings.TrimSpace(draft.Get()) == "" }).OnClick(send)
-			ui.Button("Jump to latest").Disabled(list.AtEnd).OnClick(list.ScrollToEnd)
+			ui.Button("Jump to latest").Disabled(list.AtEnd).OnClick(func() { list.ScrollToEnd() })
 		})
 	})
 }

@@ -3,11 +3,11 @@ package ui
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // What a widget made outside this package needs of the engine beyond
@@ -493,7 +493,11 @@ func (el Element) OnScroll(fn func(ScrollEvent) bool) Element {
 		x := e.x(id)
 		x.appScroll = true
 		x.onScroll = func(dx, dy float32) bool {
+			if !e.dispatchingWheel {
+				return fn(ScrollEvent{DX: dx, DY: dy})
+			}
 			ev := e.wheel
+			ev.DX, ev.DY = dx, dy
 			r := e.absRect(id)
 			ev.X -= r.X
 			ev.Y -= r.Y

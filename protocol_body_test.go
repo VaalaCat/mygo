@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/protocol"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/protocol"
 )
 
 // Handlers see a body's length, which backends know, as servers' requests

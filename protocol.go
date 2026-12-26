@@ -20,10 +20,10 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/schemehost"
-	"github.com/egoist/mygo/internal/schemeserve"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/schemehost"
+	"github.com/VaalaCat/mygo/internal/schemeserve"
 )
 
 // Custom schemes are served by the handlers of package protocol, which

@@ -22,8 +22,8 @@ import (
 	"unsafe"
 	"weak"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 //go:embed shader.glsl
@@ -1179,6 +1179,7 @@ func (r *Renderer) buildScene(s *scene.Scene, b *gpu.Builder) (*scene.Scene, err
 		// frame, as the Differ finds it (gpu.Builder.Differ).
 		b.Differ = &r.diff
 	}
+	b.LocalClips = true
 	b.BlurredImage, b.Chroma = r.blurImage, r.chromaTexture
 	s = b.Build(s, r.imageTexture)
 	b.BlurredImage, b.Chroma = nil, nil

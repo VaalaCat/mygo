@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/apptest"
 )
 
 // mainHelper, when set by a test file, handles subprocess helper modes

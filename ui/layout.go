@@ -1,11 +1,11 @@
 package ui
 
 import (
-	sa "github.com/egoist/mygo/internal/styleattr"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 	"math"
 
-	"github.com/egoist/mygo/internal/gridlayout"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/gridlayout"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // inf is an unbounded size.

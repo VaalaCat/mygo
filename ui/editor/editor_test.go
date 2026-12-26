@@ -11,10 +11,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/rope"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // editorTest is an editor in a tester, focused, with the text given; | in
@@ -1948,5 +1948,95 @@ func TestCodeEditorScrollbarThemeWidth(t *testing.T) {
 	}, 600, 400)
 	if got := st.ed.barWidth(); got != 16 {
 		t.Fatalf("the bar is %v DIPs wide, want the theme's 16", got)
+	}
+}
+
+func TestTouchScrollAndMouseSelection(t *testing.T) {
+	for _, kind := range []string{"editor", "split", "unified"} {
+		t.Run(kind, func(t *testing.T) {
+			text := strings.Repeat("alpha beta gamma delta epsilon zeta eta theta\n", 150)
+			st := &State{Buffer: NewBuffer(text)}
+			d := &DiffState{Old: NewBuffer(text), New: NewBuffer(text), Layout: DiffSplit, ExpandUnchanged: true}
+			if kind == "unified" {
+				d.Layout = DiffUnified
+			}
+			tt := ui.NewTester(func() {
+				if kind == "editor" {
+					View(st).Style(fillStyle)
+				} else {
+					DiffView(d).Style(fillStyle)
+				}
+			}, 600, 400)
+			defer tt.Close()
+			tt.Frame()
+			scroll := st.ScrollY
+			selected := st.Selections
+			if kind != "editor" {
+				scroll = d.ScrollY
+				selected = func() []Selection { s, _ := d.ActiveSelections(); return s }
+			}
+			hasSelection := func() bool {
+				for _, s := range selected() {
+					if s.Anchor != s.Head {
+						return true
+					}
+				}
+				return false
+			}
+			tt.FingerDown(ui.Point{X: 440, Y: 300})
+			tt.FingerMove(ui.Point{X: 440, Y: 275})
+			tt.Advance(16 * time.Millisecond)
+			tt.FingerMove(ui.Point{X: 440, Y: 210})
+			tt.FingerUp(ui.Point{X: 440, Y: 210})
+			if scroll() <= 0 || hasSelection() {
+				t.Fatalf("finger: scroll %v, selection %v", scroll(), selected())
+			}
+			tt.Advance(2 * time.Second)
+			tt.Drag(ui.Point{X: 400, Y: 70}, ui.Point{X: 490, Y: 120})
+			if !hasSelection() {
+				t.Fatal("mouse drag did not select")
+			}
+		})
+	}
+}
+
+func TestTouchSelectionPaint(t *testing.T) {
+	st := &State{Buffer: NewBuffer("first line\nalpha beta gamma\nlast line")}
+	tt := ui.NewTester(func() { View(st).Style(fillStyle) }, 600, 300)
+	defer tt.Close()
+	tt.Frame()
+	rect := func(off int) ui.Rect {
+		t.Helper()
+		r, ok := st.Rect(11 + off)
+		if !ok {
+			t.Fatal("missing caret")
+		}
+		return r
+	}
+	p := rect(8)
+	at := ui.Point{X: p.X, Y: p.Y + p.H/2}
+	tt.FingerDown(at)
+	tt.Advance(600 * time.Millisecond)
+	tt.FingerUp(at)
+	tt.Frame()
+	if s := st.Selection(); s.Anchor != 17 || s.Head != 21 {
+		t.Fatalf("word: %v", s)
+	}
+	for _, tc := range []struct{ from, to, sample, start, end int }{{10, 16, 13, 6, 16}, {6, 0, 3, 0, 16}} {
+		r, q, sample := rect(tc.from), rect(tc.to), rect(tc.sample)
+		x, y := int(sample.X+2), int(sample.Y+2)
+		before := tt.Image().RGBAAt(x, y)
+		tt.FingerDown(ui.Point{X: r.X, Y: r.Y + r.H})
+		target := ui.Point{X: q.X, Y: q.Y + q.H/2 + 12}
+		tt.FingerMove(target)
+		tt.Frame()
+		s := st.Selection()
+		if s.Anchor != 11+tc.start || s.Head != 11+tc.end {
+			t.Fatalf("range: %v", s)
+		}
+		if got := tt.Image().RGBAAt(x, y); got == before {
+			t.Fatalf("selection %v left pixel %d,%d unchanged: %v", s, x, y, got)
+		}
+		tt.FingerUp(target)
 	}
 }

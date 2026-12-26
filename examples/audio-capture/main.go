@@ -17,11 +17,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/plugins/audiocapture"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/plugins/audiocapture"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 type presetChoice struct {

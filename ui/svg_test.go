@@ -2,13 +2,15 @@ package ui
 
 import (
 	"encoding/base64"
+	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"net/url"
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A square in black, and a check mark in currentColor, as icon sets draw
@@ -482,5 +484,106 @@ func TestSVGReadmeCardAndBadge(t *testing.T) {
 	}
 	if blueTitle == 0 || blueOverflow > 0 {
 		t.Errorf("title blue pixels: in header=%d, overflow below y=45=%d", blueTitle, blueOverflow)
+	}
+}
+
+// A centered icon keeps the same center, mask, and layout at every angle.
+func TestIconContinuousCenter(t *testing.T) {
+	svg := MustParseSVG([]byte(`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>`))
+	for _, scale := range []float32{1, 1.25, 2.625} {
+		for _, offset := range []float32{16, 16.5} {
+			for _, manual := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%g/%g/%t", scale, offset, manual), func(t *testing.T) {
+					angle := NewSignal(float32(0))
+					frame := Rect{X: offset, Y: offset, W: 16, H: 16}
+					center := frame.Center()
+					var node Element
+					tt := NewTester(func() {
+						if manual {
+							node = Box().Style(style.Width(64), style.Height(64)).Draw(func(p *Painter, _ Rect) {
+								p.Transform(Rotation(angle.Peek()).Around(center.X, center.Y), func() { p.IconWithPlacement(svg, frame, style.RGB(0, 0, 0), IconContinuous) })
+							})
+							return
+						}
+						node = IconWithPlacement(svg, IconContinuous).Style(style.Position(style.Absolute), style.Left(frame.X), style.Top(frame.Y), style.Width(frame.W), style.Height(frame.H), style.Rotate(angle.Get))
+					}, 64, 64)
+					defer tt.Close()
+					tt.SetScale(scale)
+					var atlas [4]uint16
+					first := tt.Image()
+					for i := range 25 {
+						angle.Set(float32(15 * i))
+						if manual {
+							node.Repaint()
+						}
+						tt.Frame()
+						var x, y float32
+						var loc [4]uint16
+						found := false
+						scene := tt.scene()
+						for _, op := range scene.Ops {
+							if op.End-op.Start != 1 || int(op.Start) >= len(scene.Glyphs) {
+								continue
+							}
+							g := scene.Glyphs[op.Start]
+							if !g.Shape {
+								continue
+							}
+							x, y = op.Transform.Point(g.X+g.W/2, g.Y+g.H/2)
+							loc = [4]uint16{g.U, g.V, g.UW, g.VH}
+							found = true
+							break
+						}
+						if !found {
+							t.Fatal("no icon mask")
+						}
+						if i <= 1 {
+							atlas = loc
+						} else if loc != atlas {
+							t.Fatalf("angle %d changed atlas mask: %v to %v", 15*i, atlas, loc)
+						}
+						if math.Hypot(float64(x-center.X*scale), float64(y-center.Y*scale)) > 0.002 {
+							t.Errorf("angle %d: mask center (%g,%g), want (%g,%g)", 15*i, x, y, center.X*scale, center.Y*scale)
+						}
+					}
+					if !slices.Equal(first.Pix, tt.Image().Pix) {
+						t.Error("the first and last frames differ at 0° and 360°")
+					}
+				})
+			}
+		}
+	}
+}
+
+// A static icon at fractional coordinates still uses whole pixels by default.
+func TestIconDefaultPixelPlacement(t *testing.T) {
+	svg := MustParseSVG([]byte(squareSrc))
+	black, white := style.RGB(0, 0, 0), style.RGB(255, 255, 255)
+	for _, canvas := range []bool{false, true} {
+		t.Run(fmt.Sprintf("painter=%t", canvas), func(t *testing.T) {
+			img := Render(func() {
+				Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(white)).Children(func() {
+					if canvas {
+						Box().Style(style.Width(48), style.Height(48)).Draw(func(p *Painter, _ Rect) {
+							p.Icon(svg, Rect{X: 16.5, Y: 16.5, W: 16, H: 16}, black)
+						})
+					} else {
+						Icon(svg).Style(style.Position(style.Absolute), style.Left(16.5), style.Top(16.5), style.Width(16), style.Height(16), style.TextColor(black))
+					}
+				})
+			}, 48, 48, 1.25)
+			for y := range img.Bounds().Dy() {
+				for x := range img.Bounds().Dx() {
+					point := image.Pt(x, y)
+					ink := uint8(255)
+					if point.In(image.Rect(21, 21, 41, 41)) {
+						ink = 0
+					}
+					if pixel := img.RGBAAt(x, y); pixel != (color.RGBA{ink, ink, ink, 255}) {
+						t.Fatalf("pixel %v = %v, want solid gray %d", point, pixel, ink)
+					}
+				}
+			}
+		})
 	}
 }

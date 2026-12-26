@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // TestFileIcon draws the icons of an application, a folder and a file at

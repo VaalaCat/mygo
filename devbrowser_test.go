@@ -20,8 +20,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // These tests run with the tag of `mygo dev`'s builds:

@@ -13,10 +13,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 const noteFormat transfer.Format = "application/vnd.mygo.example-note+json"

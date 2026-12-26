@@ -13,8 +13,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
 )
 
 func main() {

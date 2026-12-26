@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 var fileDragStarter = func(platform.Surface) platform.FileDrag {
 	return nil

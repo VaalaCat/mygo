@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // textEditor is a widget that input methods type into.
@@ -77,6 +77,9 @@ func (e *engine) updateTextInput() {
 		}
 	}
 	state := ed.inputState()
+	if state.Active {
+		state.ShowKeyboard += e.showKeyboard
+	}
 	e.tellTextInput(e.windowInput(state))
 	e.updatePrimary(ed, state)
 }

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // galleryTask is a task of the Drag and drop card.
@@ -280,7 +280,7 @@ func (g *gallery) controls() {
 				m.Item("Copy Link").OnClick(func() { c.Toast("Copied the link") })
 				m.Item("Share by Email…").OnClick(func() { c.Toast("Shared by email") })
 			})
-			ui.Link("Open mygo.dev", "https://github.com/egoist/mygo")
+			ui.Link("Open mygo.dev", "https://github.com/VaalaCat/mygo")
 		})
 		ui.Text("Tab moves the focus; Enter or Space presses the focused button.").Style(muted)
 	})

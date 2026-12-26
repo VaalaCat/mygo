@@ -30,9 +30,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/unsupported"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/unsupported"
 )
 
 var errUnsupported = platform.Unsupported("mygo: " + runtime.GOOS + " does not support this")
@@ -67,6 +67,7 @@ type Backend struct {
 	notes   map[string]bool
 	// shown lists the windows on screen, the one in front last.
 	shown []*window
+	touchConfig platform.TouchConfig
 	dark  bool
 	badge int
 	pips  map[uintptr]platform.PictureInPictureHandler

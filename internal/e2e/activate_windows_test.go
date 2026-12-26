@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // TestAppFocusKeepsFront brings the app forward with the window in front

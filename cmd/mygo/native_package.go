@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativegen"
 )
 
 // writeNativePackage writes .mygo/native/Package.swift: the app's native

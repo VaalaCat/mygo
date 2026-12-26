@@ -12,10 +12,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/gridlayout"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/gridlayout"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The inspector shows the elements of a window in a panel docked at its
@@ -1246,7 +1246,7 @@ func (in *inspector) made(id nodeID) {
 }
 
 // uiPackage prefixes the names of the functions of package ui.
-const uiPackage = "github.com/egoist/mygo/ui."
+const uiPackage = "github.com/VaalaCat/mygo/ui."
 
 // source returns the file and line of the innermost call outside package
 // ui that made node id, or "" when it is not known.
@@ -1259,7 +1259,7 @@ func (in *inspector) source(id nodeID) string {
 	for {
 		f, more := frames.Next()
 		if f.Function != "" && !strings.HasPrefix(f.Function, uiPackage) && !strings.HasPrefix(f.Function, "runtime.") &&
-			!strings.HasPrefix(f.Function, "testing.") && !strings.HasPrefix(f.Function, "github.com/egoist/mygo/internal/reactive.") {
+			!strings.HasPrefix(f.Function, "testing.") && !strings.HasPrefix(f.Function, "github.com/VaalaCat/mygo/internal/reactive.") {
 			return f.File + ":" + strconv.Itoa(f.Line)
 		}
 		if !more {

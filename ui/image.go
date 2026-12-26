@@ -12,12 +12,12 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/imagesrc"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/svg"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/internal/texture"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/imagesrc"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/svg"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/texture"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Bitmap is a raster image to show with Image. Make it once, outside the
@@ -557,6 +557,15 @@ type SVGValue interface {
 	*SVG | func() *SVG | *Signal[*SVG] | *Memo[*SVG] | *Async[*SVG]
 }
 
+// IconPlacement selects how the icon's fitted rectangle is placed on the screen.
+// The rasterized mask uses integer pixel dimensions in either mode.
+type IconPlacement uint8
+
+const (
+	IconPixelAligned IconPlacement = iota // Snap the rectangle's edges to pixels.
+	IconContinuous                        // Preserve the fitted rectangle's center, including at zero rotation.
+)
+
 // Icon returns an element showing an SVG's shapes in the color of the
 // text, which it inherits as text does, whatever colors the SVG has. It is
 // as high as the font size, keeping the SVG's aspect ratio, unless its
@@ -572,18 +581,21 @@ type SVGValue interface {
 //		}
 //		return playIcon
 //	}).ContentTransition(ui.ContentTransition{})
-func Icon[V SVGValue](v V) Element {
+func Icon[V SVGValue](v V) Element { return IconWithPlacement(v, IconPixelAligned) }
+
+// IconWithPlacement is Icon with an explicit placement. Use IconContinuous
+// when the center must stay fixed under a rotation or other transform.
+func IconWithPlacement[V SVGValue](v V, placement IconPlacement) Element {
+	st := newIcon(placement)
 	if s, ok := any(v).(*SVG); ok {
-		st := newIcon()
 		st.s = s
 		return st.el
 	}
-	return boundIcon(any(v))
+	return boundIcon(st, any(v))
 }
 
 // boundIcon is Icon of a function, signal or memo, apart as boundImage.
-func boundIcon(v any) Element {
-	st := newIcon()
+func boundIcon(st *iconState, v any) Element {
 	var get func() *SVG
 	switch x := v.(type) {
 	case func() *SVG:
@@ -596,11 +608,11 @@ func boundIcon(v any) Element {
 }
 
 // newIcon makes an Icon's element, apart from Icon as newImage.
-func newIcon() *iconState {
+func newIcon(placement IconPlacement) *iconState {
 	c := here()
 	el := c.add(kindBox)
 	e, id := c.e, el.id
-	st := &iconState{e: e, el: el, id: id}
+	st := &iconState{e: e, el: el, id: id, placement: placement}
 	e.x(id).widget = st
 	// Assistive technology reads one with a Label as an image, and skips
 	// one without, which only decorates.
@@ -609,7 +621,7 @@ func newIcon() *iconState {
 	el.Draw(func(p *Painter, r Rect) {
 		c := e.textStyleOf(id).color
 		if st.paint == nil || !st.paint(p, r, c) {
-			p.Icon(st.s, r, c)
+			p.IconWithPlacement(st.s, r, c, placement)
 		}
 	})
 	return st
@@ -618,10 +630,11 @@ func newIcon() *iconState {
 // iconState is an Icon's SVG, which sizes it: as high as its font size,
 // which its style may set, keeping the SVG's aspect ratio.
 type iconState struct {
-	e  *engine
-	el Element
-	id nodeID
-	s  *SVG
+	e         *engine
+	el        Element
+	id        nodeID
+	s         *SVG
+	placement IconPlacement
 	// changed and paint are its ContentTransition's, as an Image's.
 	changed func(old *SVG)
 	paint   func(p *Painter, r Rect, c style.Color) bool
@@ -639,7 +652,7 @@ func (st *iconState) contentTransition(cm *contentMotion) {
 	st.paint = func(p *Painter, r Rect, c style.Color) bool {
 		_, v, ok := e.contentMoving(id)
 		if ok {
-			cm.paintIcon(p, v, st.s, r, c)
+			cm.paintIcon(p, v, st.s, r, c, st.placement)
 		}
 		return ok
 	}
@@ -862,11 +875,23 @@ var svgSeed = maphash.MakeSeed()
 // system keeps in its atlas: once there, the GPU draws it in any color
 // without drawing its shapes again.
 func (p *Painter) Icon(s *SVG, r Rect, c style.Color) {
+	p.IconWithPlacement(s, r, c, IconPixelAligned)
+}
+
+// IconWithPlacement paints Icon using the given placement before applying
+// the painter's transform. IconContinuous keeps the fitted center fixed
+// while the SVG is painted from the same integer-sized atlas masks.
+func (p *Painter) IconWithPlacement(s *SVG, r Rect, c style.Color, placement IconPlacement) {
 	c = p.e.theme.Resolve(c)
 	if s == nil || c.A == 0 {
 		return
 	}
-	d := p.snap(fitIn(r, s.w, s.h, Contain))
+	fitted := fitIn(r, s.w, s.h, Contain)
+	d := p.snap(fitted)
+	if placement == IconContinuous {
+		// A moving icon of the same size keeps one mask regardless of its position.
+		d.W, d.H = round(fitted.W*p.scale), round(fitted.H*p.scale)
+	}
 	w, h := int(d.W), int(d.H)
 	if w <= 0 || h <= 0 || w > 4096 || h > 4096 {
 		return
@@ -896,7 +921,16 @@ func (p *Painter) Icon(s *SVG, r Rect, c style.Color) {
 	start := int32(len(p.s.Glyphs))
 	c = c.Alpha(p.opacity)
 	p.s.Glyphs = append(p.s.Glyphs, scene.Glyph{X: d.X, Y: d.Y, W: float32(gi.W), H: float32(gi.H), U: gi.X, V: gi.Y, UW: gi.W, VH: gi.H, Color: sceneColor(c), Shape: true})
-	p.s.Ops = append(p.s.Ops, scene.Op{Kind: scene.OpGlyphs, Start: start, End: start + 1, Transform: p.xf})
+	xf := p.xf
+	if placement == IconContinuous {
+		center := fitted.Center()
+		dx, dy := center.X*p.scale-(d.X+d.W/2), center.Y*p.scale-(d.Y+d.H/2)
+		if dx != 0 || dy != 0 {
+			// Put the integer mask at the layout center before applying the pose.
+			xf = xf.Mul(scene.Translation(dx, dy))
+		}
+	}
+	p.s.Ops = append(p.s.Ops, scene.Op{Kind: scene.OpGlyphs, Start: start, End: start + 1, Transform: xf})
 }
 
 // ImageRegion paints the part src of a bitmap, in its pixels (empty for

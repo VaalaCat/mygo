@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/VaalaCat/mygo/internal/nativelib"
 )
 
 func TestNativesOfTargetSimulatorKey(t *testing.T) {

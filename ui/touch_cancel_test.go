@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Pre-1.0's tests of fingers the system takes away, and of what fingers
@@ -218,7 +218,7 @@ func TestFingerBatchDrawsOneFrame(t *testing.T) {
 	tt := NewTester(func() {
 		ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			Box().Label("origo").
-				Style(style.Height(600), style.NoShrink(true), style.Hover(style.Background(style.Palette.Accent))).
+				Style(style.Height(600), style.NoShrink(true), style.Pressed(style.Background(style.Palette.Accent))).
 				OnClick(func() { clicks++ })
 		})
 	}, 200, 200)
@@ -238,6 +238,7 @@ func TestFingerBatchDrawsOneFrame(t *testing.T) {
 		t.Fatalf("FingerUp: clicks=%d frames=%d elapsed=%v pointerIn=%v hovered=%v", clicks, frames, tt.now.Sub(before), pointerIn, hovered)
 	}
 	tt.FingerDown(Point{50, 50})
+	tt.Advance(pressDelay) // 取消实际按下的样式，触发一次重绘。
 	frames, pointerIn, hovered, before = 0, nil, nil, tt.now
 	tt.FingerCancel()
 	if frames != 1 || tt.now.Sub(before) != refresh || pointerIn[0] || hovered[0] {

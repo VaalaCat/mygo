@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // continuousCorners curves rounded corners as Apple does, on macOS.
@@ -1013,13 +1013,15 @@ func (p *Painter) paintKids(id nodeID, st *cstyle, clips bool, ox, oy float32, b
 		}
 	} else {
 		if xe != nil && xe.virt != nil && !p.xf.Set && p.scale > 0 {
-			// A virtual container's rows paint where its offset, snapped
-			// to whole device pixels as a scroll view's is, puts them:
-			// one shift for all, so they keep their places beside each
-			// other.
-			off, _, _ := xe.virt.bar()
+			// Snap the whole list to one scroll grid; rebasing its content does not shift that grid.
+			var off float64
+			if rows, ok := xe.virt.(interface{ paintScrollOffset() float64 }); ok {
+				off = rows.paintScrollOffset()
+			} else {
+				off, _, _ = xe.virt.bar()
+			}
 			s := float64(p.scale)
-			oy += float32(off - math.Floor(off*s+0.5)/s)
+			oy += float32(off - math.Floor(off*s+0.5+1e-6)/s)
 		}
 		for c := n.first; c != 0; c = e.n(c).next {
 			p.child(c, ox, oy, clips, childPrev, start, prevOK)

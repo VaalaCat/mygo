@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestControlBases: the bases of the controls behave and read as their
@@ -209,6 +209,100 @@ func TestMenuBase(t *testing.T) {
 	tt.Key(0, KeyEscape)
 	if open.Peek() {
 		t.Error("Escape left the menu open")
+	}
+}
+
+// TestPopupBaseLeavesTypingToField checks the handled flag the host uses
+// to decide whether to send a key to the input method.
+func TestPopupBaseLeavesTypingToField(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		field, menu bool
+	}{
+		{"searchable select", true, false}, {"menu with field", true, true}, {"plain menu", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			query, chosen := NewSignal(""), NewSignal("")
+			open := NewSignal(false)
+			tt := NewTester(func() {
+				Column().Style(style.Padding(20), style.Align(style.Start)).Children(func() {
+					field := func() {
+						if tc.field {
+							TextInputBase(query).Style(style.Width(150), style.Height(28)).Label("Filter")
+						}
+					}
+					if tc.menu {
+						m := MenuBase(open)
+						m.Trigger.Label("Pick").Children(func() { Text("Pick") })
+						m.Popup(func(Element) {
+							field()
+							for _, label := range []string{"Apple", "Strawberry"} {
+								m.Item().Label(label).OnClick(func() { chosen.Set(label) }).Children(func() { Text(label) })
+							}
+						})
+					} else {
+						s := SelectBase(chosen)
+						s.Trigger.Label("Pick").Children(func() { Text("Pick") })
+						s.Popup(func(Element) {
+							field()
+							for _, label := range []string{"Apple", "Strawberry"} {
+								s.Item(label).Label(label).Children(func() { Text(label) })
+							}
+						})
+					}
+				})
+			}, 320, 220)
+			defer tt.Close()
+			press := func(key Key) bool {
+				var handled bool
+				tt.e.event(platform.SurfaceEvent{Kind: platform.KeyPressed, Key: platform.Key(key), Handled: &handled})
+				tt.Frame()
+				return handled
+			}
+			tt.Click("Pick")
+			if tc.field {
+				tt.Focus("Filter")
+				wantFocus(t, tt, "Filter")
+				for _, key := range []Key{KeyA, KeyS, Key1} {
+					if press(key) {
+						t.Errorf("key %v was handled in a text field", key)
+					}
+					wantFocus(t, tt, "Filter")
+				}
+				tt.Type("as1 中文")
+				if query.Peek() != "as1 中文" {
+					t.Fatalf("typed %q", query.Peek())
+				}
+				if !press(KeyDown) {
+					t.Fatal("Down did not navigate")
+				}
+				wantFocus(t, tt, "Apple")
+				if !press(KeyDown) {
+					t.Fatal("Down did not move to the next item")
+				}
+				wantFocus(t, tt, "Strawberry")
+				if !press(KeyUp) {
+					t.Fatal("Up did not navigate")
+				}
+				wantFocus(t, tt, "Apple")
+				press(KeyDown)
+			} else {
+				if !press(KeyS) {
+					t.Fatal("the menu did not handle typeahead")
+				}
+				wantFocus(t, tt, "Strawberry")
+			}
+			if !press(KeyEnter) || chosen.Peek() != "Strawberry" || tt.HasText("Strawberry") {
+				t.Fatalf("Enter: chosen %q, texts %v", chosen.Peek(), tt.Texts())
+			}
+			tt.Click("Pick")
+			if tc.field {
+				tt.Focus("Filter")
+			}
+			if !press(KeyEscape) || tt.HasText("Strawberry") {
+				t.Fatal("Escape did not close popup")
+			}
+		})
 	}
 }
 

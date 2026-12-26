@@ -3,9 +3,9 @@ package ui
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/gpu/gl"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gl"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // newGPURenderer returns an OpenGL ES renderer drawing into the surface's

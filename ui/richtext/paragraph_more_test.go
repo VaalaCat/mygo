@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // fillEditor is an EditorBase of doc filling the window, 10 DIPs an em.

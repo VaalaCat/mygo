@@ -4,11 +4,11 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/l10n"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // EditorOptions configure an Editor.

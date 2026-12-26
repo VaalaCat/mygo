@@ -6,8 +6,8 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/mobile/share"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/mobile/share"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // What a device held in the hand has that a computer does not. On desktops

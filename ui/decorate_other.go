@@ -2,7 +2,7 @@
 
 package ui
 
-import "github.com/egoist/mygo/internal/text"
+import "github.com/VaalaCat/mygo/internal/text"
 
 // fontUnderline leaves other platforms with decorateAs's own underline
 // placement and thickness.

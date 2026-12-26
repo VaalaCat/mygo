@@ -20,10 +20,10 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/screencapture"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/plugins/screencapture"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // shot is what Capture took, and what it shows.

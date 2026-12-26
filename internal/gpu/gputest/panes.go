@@ -1,6 +1,6 @@
 package gputest
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // PanesScene returns a 2111×1317 frame of a chat app's window with two
 // panes, as #4134 measured one: a sidebar of 20 rows in a scrolled list,

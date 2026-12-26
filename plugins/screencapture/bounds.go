@@ -4,9 +4,9 @@ package screencapture
 // is arithmetic, tested on every platform.
 
 import (
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/platform"
-	winbackend "github.com/egoist/mygo/internal/windows"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/platform"
+	winbackend "github.com/VaalaCat/mygo/internal/windows"
 )
 
 // windowBounds returns where a window whose frame is r, in the screen's

@@ -5,7 +5,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // SetBounds takes a maximized window out of maximized, as macOS does, and

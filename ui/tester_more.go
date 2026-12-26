@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // FontRendering is how text is rasterized and laid out where the system's

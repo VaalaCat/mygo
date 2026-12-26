@@ -1,18 +1,18 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/gridlayout"
+	"github.com/VaalaCat/mygo/internal/gridlayout"
 	"os"
 	"runtime"
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/i18nlink"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // engine is a window's retained interface: its nodes, styles and what
@@ -333,7 +333,8 @@ type engine struct {
 	keyTypes bool
 	// wheel is the scroll event being handled, as the platform told it,
 	// for OnScroll.
-	wheel ScrollEvent
+	wheel            ScrollEvent
+	dispatchingWheel bool
 	// keyUps are the OnKeyUp handlers, by element, and onChange the
 	// OnChange ones.
 	keyUps    map[nodeID]func(KeyEvent) bool
@@ -341,6 +342,8 @@ type engine struct {
 	shortcuts []*shortcut
 	// textInput is the node a text input method edits, 0 for none.
 	textInput nodeID
+	// showKeyboard counts taps asking to show the keyboard without a change of focus.
+	showKeyboard uint32
 	// sentInput is the state last told the host, so an unchanged frame
 	// does not ask the platform again.
 	sentInput    platform.TextInputState
@@ -760,6 +763,10 @@ type toucher interface {
 	// settle springs id's content back to where it rests, as its pull to
 	// refresh starts or ends.
 	settle(id nodeID)
+	// listPrepended records that a formerly elastic top has new rows above it.
+	listPrepended(id nodeID)
+	// rebaseListPull trades a held pull for measured scroll travel.
+	rebaseListPull(id nodeID, scroll func(float64) float64)
 	// holds reports whether a finger holds container id, panning it.
 	holds(id nodeID) bool
 	// surface reads what the window's surface tells of a touch screen:
@@ -2195,6 +2202,9 @@ func (el Element) Focus(options ...FocusOptions) {
 			return
 		}
 		if e.heldIn(id) {
+			if e.modalBlocksFocus(id) {
+				return
+			}
 			// Unseen until its siblings left: it takes it as it shows.
 			e.focusAfter = &heldFocus{el, e.n(id).gen, options}
 			return

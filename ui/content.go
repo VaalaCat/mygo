@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // ContentTransition animates what an element shows as it changes: the
@@ -285,7 +285,7 @@ func (p *Painter) paintContent(cm *contentMotion, v float32, l *text.Layout, x, 
 
 // paintIcon paints an icon changing to s, v of the way, in r and c: the
 // old shrinking away as the new grows in, or, with less motion, fading.
-func (cm *contentMotion) paintIcon(p *Painter, v float32, s *SVG, r Rect, c style.Color) {
+func (cm *contentMotion) paintIcon(p *Painter, v float32, s *SVG, r Rect, c style.Color, placement IconPlacement) {
 	saved, savedXF := p.opacity, p.xf
 	defer func() { p.opacity, p.xf = saved, savedXF }()
 	scaled := func(k float32) {
@@ -299,11 +299,11 @@ func (cm *contentMotion) paintIcon(p *Painter, v float32, s *SVG, r Rect, c styl
 	if old, ok := cm.oldSrc.(*SVG); ok && old != nil {
 		p.opacity = saved * (1 - v)
 		scaled(1 - 0.5*v)
-		p.Icon(old, r, cm.oldColor)
+		p.IconWithPlacement(old, r, cm.oldColor, placement)
 	}
 	p.opacity = saved * v
 	scaled(0.5 + 0.5*v)
-	p.Icon(s, r, c)
+	p.IconWithPlacement(s, r, c, placement)
 }
 
 // paintImage paints a picture changing to src, v of the way, fitted in r

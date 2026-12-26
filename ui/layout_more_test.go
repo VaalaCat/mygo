@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // Margins keep room around an element in its parent's flow, and an

@@ -2,7 +2,7 @@
 
 package ui
 
-import "github.com/egoist/mygo/internal/text"
+import "github.com/VaalaCat/mygo/internal/text"
 
 // fontUnderline returns how far below the baseline and how thick Pango's
 // font draws its underline, in DIPs, matching GTK 4 labels.

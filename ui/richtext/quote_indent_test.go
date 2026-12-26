@@ -3,8 +3,8 @@ package richtext
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // QuoteIndent sets how far a level of quotation goes, apart from a list's

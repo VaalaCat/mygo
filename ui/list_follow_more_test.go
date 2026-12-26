@@ -4,8 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // chatFollow is a list of n rows of 40 DIPs, the last last high,
@@ -509,5 +510,391 @@ func TestListAsHighAsItsRows(t *testing.T) {
 		if first, _ := l.Visible(); first != 0 {
 			t.Errorf("the last row %v high: the list shows from row %d", h, first)
 		}
+	}
+}
+
+func TestFollowGrowingBodyAboveFooter(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		resume bool
+	}{{"following", false}, {"resume", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			height := NewSignal[float32](40)
+			var l *ListElement[int, int]
+			tt := NewTester(func() {
+				l = List(ints(30), self, func(i int, _ ListRow) {
+					Box().Style(style.Dynamic(func() style.Attr {
+						if i == 28 {
+							return style.Height(height.Get())
+						}
+						return style.Height(40)
+					}))
+				}).Style(laFlat, style.Height(400)).RowStyle(laFlat).FollowEnd().FollowAnimation(Animation{Duration: 200 * time.Millisecond, Ease: Linear})
+			}, 300, 400)
+			defer tt.Close()
+			if tc.resume {
+				l.ScrollBy(-150)
+				tt.Frame()
+				l.ScrollBy(200)
+				tt.Frame()
+			}
+			top := func() float32 { r, _ := rowBox(l, 28); return r.Y }
+			before := top()
+			height.Set(66)
+			tt.Frame()
+			first := top()
+			tt.Advance(80 * time.Millisecond)
+			mid := top()
+			tt.Advance(300 * time.Millisecond)
+			last := top()
+			if first != before || mid >= first || mid <= last || last != before-26 {
+				t.Fatalf("body top: %v -> %v -> %v -> %v", before, first, mid, last)
+			}
+		})
+	}
+}
+
+// 新消息连续到达时，下一帧只从当前视口起点继续跟底。
+func TestListFollowAnchorAdvances(t *testing.T) {
+	c := newChatFollow()
+	defer c.tt.Close()
+	for n := 31; n <= 90; n++ {
+		c.n.Set(n)
+		c.tt.Frame()
+	}
+	v := c.l.v
+	if v.ends.fromRow != 80 || v.endsFrom < 79 {
+		t.Fatalf("90 rows, 10 in view: anchor %d, measured from %d", v.ends.fromRow, v.endsFrom)
+	}
+}
+
+func TestListPinStart(t *testing.T) {
+	for _, scenario := range []string{"grow", "overflow", "finish", "prepend", "next", "drag", "history", "disabled", "missing", "end"} {
+		t.Run(scenario, func(t *testing.T) {
+			rows := NewSignalFunc(ints(22), nil)
+			key := NewSignal(-1)
+			height := NewSignal[float32](0)
+			var l *ListElement[int, int]
+			tt := NewTester(func() {
+				l = List(rows, self, func(i int, _ ListRow) {
+					Box().Style(style.Dynamic(func() style.Attr {
+						if i == 21 {
+							return style.Height(height.Get())
+						}
+						return style.Height(40)
+					}))
+				}).Style(laFlat, style.Height(400), style.Padding(12, 0, 28), style.Gap(4)).RowStyle(laFlat).EstimatedRowHeight(40).FollowEnd().FollowAnimation(Smooth)
+				if scenario != "history" {
+					l.PinStart(func() (int, bool) { k := key.Get(); return k, k >= 0 })
+				}
+			}, 300, 400)
+			defer tt.Close()
+			frame := func() { tt.frameAt(tt.now.Add(time.Second / 60)) }
+			top := func(i int) float32 {
+				t.Helper()
+				r, ok := rowBox(l, i)
+				if !ok {
+					t.Fatalf("row %d missing", i)
+				}
+				return r.Y
+			}
+			pinned := func(i int) {
+				t.Helper()
+				if y := top(i); y != 12 {
+					t.Fatalf("row %d at %v, want 12", i, y)
+				}
+			}
+			if scenario == "history" || scenario == "missing" || scenario == "disabled" {
+				if scenario == "missing" {
+					key.Set(456)
+				}
+				height.Set(40)
+				for range 50 {
+					frame()
+				}
+				if y := top(21); y != 332 || !l.AtEnd() {
+					t.Fatalf("history end %v atEnd %v", y, l.AtEnd())
+				}
+				return
+			}
+			anim := Animation{Duration: 200 * time.Millisecond, Ease: Linear}
+			key.Set(20)
+			l.ScrollTo(20, style.Start, anim)
+			for range 20 {
+				frame()
+			}
+			pinned(20)
+			for h := float32(4); h <= 160; h += 4 {
+				height.Set(h)
+				frame()
+				pinned(20)
+				if !l.AtEnd() {
+					t.Fatalf("short answer %v not at end", h)
+				}
+			}
+			switch scenario {
+			case "grow":
+				off, total, view := l.v.bar()
+				if total-view != off {
+					t.Fatalf("range %v != offset %v", total-view, off)
+				}
+			case "overflow":
+				for h := float32(164); h <= 480; h += 4 {
+					height.Set(h)
+					frame()
+					pinned(20)
+					if l.AtEnd() != (h <= 316) {
+						t.Fatalf("height %v end=%v", h, l.AtEnd())
+					}
+				}
+			case "finish":
+				for range 30 {
+					frame()
+					pinned(20)
+					if top(21) != 56 {
+						t.Fatal("reply moved")
+					}
+				}
+			case "prepend":
+				rows.Set(append([]int{-3, -2, -1}, ints(22)...))
+				frame()
+				pinned(23)
+			case "next":
+				prev := top(20)
+				reactive.Batch(func() { rows.Set(ints(24)); key.Set(22); l.ScrollTo(22, style.Start, anim) })
+				mid := false
+				for range 20 {
+					frame()
+					if r, ok := rowBox(l, 20); ok {
+						if r.Y > prev+0.01 {
+							t.Fatalf("backwards %v -> %v", prev, r.Y)
+						}
+						prev = r.Y
+					}
+					if r, ok := rowBox(l, 22); ok && r.Y > 12 && r.Y < 215 {
+						mid = true
+					}
+				}
+				pinned(22)
+				if !mid {
+					t.Fatal("no intermediate frame")
+				}
+			case "drag":
+				height.Set(650)
+				frame()
+				tt.FingerDown(Point{100, 300})
+				tt.FingerMove(Point{100, 260})
+				tt.FingerMove(Point{100, 220})
+				tt.Advance(200 * time.Millisecond)
+				tt.FingerUp(Point{100, 220})
+				y := top(21)
+				height.Set(750)
+				for range 20 {
+					frame()
+				}
+				if y >= 56 || top(21) != y {
+					t.Fatalf("drag %v -> %v", y, top(21))
+				}
+			case "end":
+				l.ScrollBy(-40)
+				frame()
+				if y := top(21); y != 96 || l.AtEnd() {
+					t.Fatalf("last row already visible at %v, but AtEnd = %v", y, l.AtEnd())
+				}
+				l.ScrollToEnd()
+				frame()
+				pinned(20)
+				if !l.AtEnd() || l.ScrollBy(40) {
+					t.Fatal("did not reach the scroll end")
+				}
+			}
+		})
+	}
+}
+
+func TestListPinStartScrollToEnd(t *testing.T) {
+	const duration = 256 * time.Millisecond
+	anim := Animation{Duration: duration, Ease: Linear}
+	for _, tc := range []struct {
+		name          string
+		animated      bool
+		initialHeight float32
+		grow          float32
+		appendAt      int
+		wantReplyTop  float32
+	}{
+		{name: "short immediate", initialHeight: 80, wantReplyTop: 56},
+		{name: "long immediate", initialHeight: 440, wantReplyTop: -68},
+		{name: "short animated", animated: true, initialHeight: 80, wantReplyTop: 56},
+		{name: "long animated", animated: true, initialHeight: 440, wantReplyTop: -68},
+		{name: "grows during glide", animated: true, initialHeight: 80, grow: 440, wantReplyTop: -68},
+		{name: "appends on landing frame", animated: true, initialHeight: 280, appendAt: 15, wantReplyTop: -32},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows, pin := NewSignalFunc(ints(22), nil), NewSignal(20)
+			reply, nextReply := NewSignal(tc.initialHeight), NewSignal[float32](80)
+			var list *ListElement[int, int]
+			tt := NewTester(func() {
+				list = List(rows, self, func(i int, _ ListRow) {
+					Box().Style(style.Dynamic(func() style.Attr {
+						switch i {
+						case 21:
+							return style.Height(reply.Get())
+						case 22:
+							return style.Height(120)
+						case 24:
+							return style.Height(nextReply.Get())
+						}
+						return style.Height(40)
+					}))
+				}).Style(laFlat, style.Height(400), style.Padding(12, 0, 28), style.Gap(4)).RowStyle(laFlat).
+					EstimatedRowHeight(40).FollowEnd().FollowAnimation(anim).PinStart(func() (int, bool) { return pin.Get(), true })
+			}, 300, 400)
+			defer tt.Close()
+			top := func(i int) float32 {
+				t.Helper()
+				row, ok := rowBox(list, i)
+				if !ok {
+					t.Fatalf("row %d not shown", i)
+				}
+				return row.Y
+			}
+			checkEnd := func(i int, wantTop float32) {
+				t.Helper()
+				off, total, view := list.v.bar()
+				if got := top(i); !list.AtEnd() || abs32(got-wantTop) > 0.01 || abs32(float32(off-total+view)) > 0.01 {
+					t.Fatalf("row %d top=%v (want %v), atEnd=%v, scrollbar=%v/%v", i, got, wantTop, list.AtEnd(), off, total-view)
+				}
+			}
+
+			list.ScrollTo(20, style.Start)
+			tt.Frame()
+			list.ScrollBy(-160)
+			tt.Frame()
+			if list.AtEnd() {
+				t.Fatal("scrolling up did not leave the end")
+			}
+			if tc.animated {
+				list.ScrollToEnd(anim)
+				previous := top(21)
+				for frame := range 40 {
+					if frame == 7 && tc.grow != 0 {
+						reply.Set(tc.grow)
+					}
+					if tc.appendAt > 0 && frame == tc.appendAt {
+						rows.Set(ints(23))
+					}
+					tt.Frame()
+					y := top(21)
+					if step := previous - y; step < -0.01 || step > 28 || frame == 0 && (step == 0 || list.AtEnd()) {
+						t.Fatalf("frame %d: reply jumped or did not start: %v → %v, atEnd=%v", frame, previous, y, list.AtEnd())
+					}
+					previous = y
+				}
+			} else {
+				list.ScrollToEnd()
+				tt.Frame()
+			}
+			checkEnd(21, tc.wantReplyTop)
+
+			// 回底后，从预留空间过渡到长回复的真实尾部，并跟随追加行。
+			reply.Set(480)
+			tt.Advance(time.Second)
+			want := float32(-108)
+			if tc.appendAt > 0 {
+				want -= 124
+			}
+			checkEnd(21, want)
+			rows.Set(ints(23))
+			tt.Advance(time.Second)
+			checkEnd(22, 252)
+
+			list.ScrollBy(-100)
+			tt.Frame()
+			before := top(21)
+			reply.Set(520)
+			tt.Advance(time.Second)
+			if y := top(21); y != before || list.AtEnd() {
+				t.Fatalf("followed after scrolling up: %v → %v, atEnd=%v", before, y, list.AtEnd())
+			}
+
+			list.ScrollToEnd()
+			tt.Frame()
+			checkEnd(22, 252)
+			reactive.Batch(func() { rows.Set(ints(25)); pin.Set(23); list.ScrollTo(23, style.Start, anim) })
+			tt.Advance(time.Second)
+			checkEnd(23, 12)
+			nextReply.Set(480)
+			tt.Advance(time.Second)
+			if y := top(23); y != 12 || list.AtEnd() {
+				t.Fatalf("new pin moved during streaming: %v, atEnd=%v", y, list.AtEnd())
+			}
+		})
+	}
+}
+
+// 提问进入测量区后，实际行高替代估算值，落地时不应再跳一帧。
+func TestListPinStartMeasuredLanding(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		close bool
+	}{{"keyboard", false}, {"retract", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := NewSignalFunc(ints(30), nil)
+			pin := NewSignal(false)
+			var l *ListElement[int, int]
+			tt := NewTester(func() {
+				l = List(rows, self, func(i int, _ ListRow) {
+					if i == 30 {
+						Box().Style(style.Width(style.Fill), style.Height(170), style.Background(style.RGB(255, 0, 0))).Children(func() { Text("first\nsecond\nthird\nfourth\nfifth\nsixth").Style(style.MaxLines(4)) })
+						return
+					}
+					Box().Style(style.Height(float32(26 + 15*(i%4))))
+				}).Style(laFlat, style.Height(style.Fill), style.Padding(16, 0, 130), style.Gap(12)).RowStyle(laFlat).FollowEnd().PinStart(func() (int, bool) { return 30, pin.Get() })
+			}, 390, 844)
+			defer tt.Close()
+			tt.SetInsets(24, 0, 24, 0)
+			l.ScrollBy(-600)
+			tt.Frame()
+			tt.SetInsets(24, 0, 300, 0)
+			tt.Advance(time.Second)
+			reactive.Batch(func() { rows.Set(ints(31)); pin.Set(true); l.ScrollTo(30, style.Start, Snappy) })
+			prev := -1
+			maxJump := 0
+			landing := -1
+			for i := range 110 {
+				if tc.close && i < 15 {
+					tt.e.setInsets(platform.Insets{Top: 24, Bottom: 300 - 276*float64(i+1)/15})
+				}
+				tt.frameAt(tt.now.Add(time.Second / 60))
+				if i < 25 {
+					continue
+				}
+				im := tt.Image()
+				y := -1
+				for j := 24; j < 544; j++ {
+					if red(im.RGBAAt(260, j)) {
+						y = j
+						break
+					}
+				}
+				if y < 0 {
+					r, ok := rowBox(l, 30)
+					t.Fatalf("frame %d missing row %v %v", i, r, ok)
+				}
+				if prev >= 0 {
+					d := max(prev-y, y-prev)
+					if d > maxJump {
+						maxJump = d
+						landing = i
+					}
+				}
+				prev = y
+			}
+			t.Logf("final=%d largest late step=%d frame=%d", prev, maxJump, landing)
+			if maxJump > 2 || prev != 40 {
+				t.Fatal("late pin correction")
+			}
+		})
 	}
 }

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // defaultScrollMargin is how many lines the editor keeps above
@@ -398,9 +398,13 @@ func (st *State) options() options {
 // Selections returns the editor's selections, in order.
 func (st *State) Selections() []Selection {
 	st.ensure()
-	st.ed.track()
-	out := make([]Selection, len(st.ed.sels))
-	for i, s := range st.ed.sels {
+	return st.ed.selections()
+}
+
+func (ed *editor) selections() []Selection {
+	ed.track()
+	out := make([]Selection, len(ed.sels))
+	for i, s := range ed.sels {
 		out[i] = Selection{Anchor: s.anchor, Head: s.head}
 	}
 	return out
@@ -1008,3 +1012,25 @@ func (st *State) Version() uint64 {
 // change of a field alone shows once Refresh is called, as the editor is
 // retained, not built again every frame.
 func (st *State) Refresh() { st.ensure() }
+
+// SelectionGeometry returns the newest selection's caret and pointer
+// release in window DIPs. It tracks selection changes.
+func (st *State) SelectionGeometry() ui.SelectionGeometry {
+	st.ensure()
+	return st.ed.selectionGeometry(false)
+}
+
+func (ed *editor) selectionGeometry(lines bool) ui.SelectionGeometry {
+	ed.track()
+	if !ed.root.Valid() || len(ed.sels) == 0 || !lines && ed.primary().empty() {
+		return ui.SelectionGeometry{}
+	}
+	g := ui.SelectionGeometry{Release: ed.release, Released: ed.released, Dragging: ed.gesture.active}
+	if !lines {
+		if r, ok := ed.caretRect(ed.primary().head); ok {
+			r.X, r.Y = ed.root.LocalToWindow(r.X+ed.textX-ed.scrollX, r.Y-float32(ed.scrollY))
+			g.Caret = r
+		}
+	}
+	return g
+}

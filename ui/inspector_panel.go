@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The inspector's panel: a toolbar with the picker and the tabs, and the

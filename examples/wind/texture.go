@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/shader"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/shader"
 )
 
 // The grid: cells cellSize DIPs wide and twice as high, at least minCols

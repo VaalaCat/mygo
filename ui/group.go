@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // Opacity fades an element and what is inside it as one group, as CSS's
 // opacity does (CSS Color 4, Compositing and Blending's group opacity):

@@ -3,7 +3,7 @@ package spirv
 import (
 	"go/constant"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 // value is an expression compiled: its id and its type.

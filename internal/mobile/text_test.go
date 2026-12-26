@@ -3,7 +3,7 @@ package mobile
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
 )
 
 // glueHost is the host's glue as start finds it, before the app made its

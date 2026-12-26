@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/updatehttp"
+import "github.com/VaalaCat/mygo/internal/updatehttp"
 
 // mygo build builds an app with updates with the tag mygo_updates, which
 // has its start judge the first start of an update (judgeUpdatedStart)

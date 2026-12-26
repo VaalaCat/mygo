@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // Builds for browsers serve no custom scheme: web pages, which browsers
 // do not show, are the only pages that would load them.

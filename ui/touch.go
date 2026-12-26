@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A finger on a touch screen presses what it touches, as a mouse does,
@@ -109,15 +109,18 @@ const (
 // presses (nodeExt.touch).
 type touchExt struct {
 	onLongPress func()
+	onPanStart  func(style.Axis)
 	// drags is the way its OnPointer follows a finger (DragAxis);
 	// onPinch hears two fingers pinch (OnPinch).
 	drags           panAxes
+	scrollAxes      panAxes
 	alwaysBounce    bool
 	keyboardDismiss bool
 	onPinch         func(Pinch)
 	// refreshing and onRefresh are a pull to refresh's (PullToRefresh).
-	refreshing *Signal[bool]
-	onRefresh  func()
+	refreshing  *Signal[bool]
+	onRefresh   func()
+	drawRefresh func(*Painter, Point, float32, bool)
 }
 
 // touchOf returns what id does with fingers, made on first use.
@@ -141,6 +144,15 @@ func (el Element) DragAxis(d style.Axis) Element {
 		if d == style.Horizontal {
 			t.drags = panX
 		}
+	}
+	return el
+}
+
+// OnPanStart 在手指开始拖动本滚动容器时，按识别出的主轴通知一次。
+func (el Element) OnPanStart(fn func(axis style.Axis)) Element {
+	// 1. 注册本容器的拖动开始回调。
+	if id := el.node(); id != 0 {
+		el.c.e.touchOf(id).onPanStart = fn
 	}
 	return el
 }
@@ -183,7 +195,8 @@ func (el Element) KeyboardDismiss() Element {
 // far enough sets refreshing and runs fn, which fetches what is new and
 // sets refreshing to false once it has it (from another goroutine with
 // Context.Post), which sends the indicator away. Setting it to true shows
-// the indicator.
+// the indicator. The optional enabled function turns pulling on and off
+// without replacing the container. Omit it or pass nil to always allow pulls.
 //
 //	ui.ScrollView().PullToRefresh(app.refreshing, func() {
 //		go func() {
@@ -191,7 +204,7 @@ func (el Element) KeyboardDismiss() Element {
 //			c.Post(func() { app.items.Set(items); app.refreshing.Set(false) })
 //		}()
 //	})
-func (el Element) PullToRefresh(refreshing *Signal[bool], fn func()) Element {
+func (el Element) PullToRefresh(refreshing *Signal[bool], fn func(), enabled ...func() bool) Element {
 	id := el.node()
 	if id == 0 {
 		return el
@@ -199,6 +212,15 @@ func (el Element) PullToRefresh(refreshing *Signal[bool], fn func()) Element {
 	e := el.c.e
 	t := e.touchOf(id)
 	t.refreshing, t.onRefresh = refreshing, fn
+	if len(enabled) > 0 && enabled[0] != nil {
+		bindBool(func() bool { return enabled[0]() || refreshing.Get() }, func(on bool) {
+			if on {
+				t.refreshing = refreshing
+			} else {
+				t.refreshing = nil
+			}
+		})
+	}
 	first := true
 	bindBool(refreshing, func(bool) {
 		if first {
@@ -209,6 +231,18 @@ func (el Element) PullToRefresh(refreshing *Signal[bool], fn func()) Element {
 			e.touch.settle(id)
 		}
 	})
+	return el
+}
+
+// PullToRefreshIndicator replaces the default marks of a pull to refresh.
+// draw receives the indicator's center in the painter's coordinates, the
+// pull progress (0–1), and whether the refresh is held open. The progress
+// falls back to zero as the indicator leaves. Nil restores the default.
+func (el Element) PullToRefreshIndicator(draw func(p *Painter, center Point, progress float32, refreshing bool)) Element {
+	if id := el.node(); id != 0 {
+		el.c.e.touchOf(id).drawRefresh = draw
+		el.Repaint()
+	}
 	return el
 }
 
@@ -254,6 +288,8 @@ type overState struct {
 	// fling took it past its ends, not a finger, which shows no pull to
 	// refresh's indicator.
 	fired, thrown bool
+	// prepended says that the spring predates a List gaining earlier rows.
+	prepended bool
 	// layer caches the container's unstretched content in a temporary GPU
 	// canvas while Android's overscroll stretch is active, so stretch
 	// frames composite one transformed quad instead of re-rasterizing
@@ -293,10 +329,16 @@ func (l *stretchLayer) drop() {
 type touchPan struct {
 	down    bool
 	panning bool
+	// 这次拖动期间已经开始或结束过刷新。
+	refreshed bool
 	// swallow drops what the finger does: it went down to stop a fling,
 	// or long-pressed, which takes no tap. caught says it stopped a fling:
 	// past the slop it pans as any finger does.
 	swallow, caught bool
+	// caretTapAt is when a caret handle was pressed inside its focused
+	// field, until the finger moves far enough to drag it.
+	caretTapAt  time.Time
+	handleMoved bool
 	// waiting is a press held back until pressDelay passed, on what
 	// scrolls, with its clicks.
 	waiting bool
@@ -430,7 +472,7 @@ func (f *fingers) pagesOver(x, y, dx float32) bool {
 	if f.dragAlong(x, y, panX, dx) == 0 {
 		return false
 	}
-	id, _ := f.panTarget(x, y, panY)
+	id, _ := f.panTarget(x, y, panY, 0)
 	return id != 0
 }
 
@@ -451,21 +493,35 @@ func (f *fingers) now() time.Time { return f.e.clock() }
 func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 	e := f.e
 	t := &f.t
-	f.aim(ev)
+	// Handle hits use the finger itself, not the nearest pressable underneath.
+	var handle int
+	if ev.Kind == platform.PointerDown {
+		handle = f.handleAt(float32(ev.X), float32(ev.Y))
+	}
+	if handle == handleNone {
+		f.aim(ev)
+	} else {
+		t.aimX, t.aimY = 0, 0
+	}
 	x, y := float32(ev.X), float32(ev.Y)
 	switch ev.Kind {
 	case platform.PointerDown:
 		f.stopTimers()
 		*t = touchPan{down: true, x0: x, y0: y, lx: x, ly: y, aimX: t.aimX, aimY: t.aimY}
 		t.sample(f.now(), ev.TouchTime, x, y)
-		if h := f.handleAt(x, y); h != handleNone {
+		if handle != handleNone {
 			// A text handle takes the finger before what is under it;
 			// the edit menu goes while it drags.
-			f.tx.held = h
+			f.tx.held = handle
+			if handle == handleCaret && !f.fl.on && f.overCaretInput(Point{x, y}) {
+				t.caretTapAt = f.now()
+				t.holds = e.focused
+				f.holdTimer = e.schedule(f.longPressDelay(), f.longPress)
+			}
 			f.hideEditMenu()
 			return true
 		}
-		f.textDown()
+		f.textDown(Point{x, y})
 		f.catchBounces()
 		if f.fl.on {
 			// A finger stops content flinging, and taps nothing.
@@ -493,6 +549,13 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 			return false
 		}
 		if f.tx.held != handleNone {
+			if !t.handleMoved {
+				if d := math.Hypot(float64(x-t.x0), float64(y-t.y0)); d < 2 || f.tx.held == handleCaret && d < float64(f.slop()) {
+					return true
+				}
+				t.handleMoved = true
+				f.stopHold()
+			}
 			f.dragHandle(x, y)
 			return true
 		}
@@ -575,11 +638,18 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 			} else {
 				f.cancelPress()
 			}
-			t.target, t.axes = f.panTarget(t.x0, t.y0, axis)
+			t.target, t.axes = f.panTarget(t.x0, t.y0, axis, dy)
 			f.dismissKeyboardOnPan(t.x0, t.y0)
-			// From where it went down, past the slop: the content does
-			// not jump.
-			t.lx, t.ly = x, y
+			if target := e.ext[t.target]; target != nil && target.touch != nil && target.touch.onPanStart != nil {
+				direction := style.Vertical
+				if axis == panX {
+					direction = style.Horizontal
+				}
+				e.handle(func() { target.touch.onPanStart(direction) })
+			}
+			// 首帧只扣掉触控阈值，剩余位移随手指立即滚动。
+			ratio := min(float32(1), f.slop()/max(abs32(dx), abs32(dy)))
+			t.lx, t.ly = t.x0+dx*ratio, t.y0+dy*ratio
 		}
 		dx, dy := t.lx-x, t.ly-y
 		t.lx, t.ly = x, y
@@ -592,7 +662,25 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		}
 		if f.tx.held != handleNone {
 			t.down = false
-			f.releaseHandle()
+			f.stopHold()
+			at := Point{x, y}
+			canceled := ev.Canceled || ev.Kind == platform.PointerCancel
+			if !canceled && !t.handleMoved && !t.caretTapAt.IsZero() && f.now().Sub(t.caretTapAt) < f.longPressDelay() &&
+				math.Hypot(float64(x-t.x0), float64(y-t.y0)) < float64(f.slop()) && f.overCaretInput(at) {
+				f.requestKeyboard()
+			}
+			// A stationary tap in the handle's reach can still click the adjacent control.
+			if !canceled && !t.handleMoved && math.Hypot(float64(x-t.x0), float64(y-t.y0)) < float64(f.slop()) {
+				start := Point{t.x0, t.y0}
+				if hit := e.hit(start); hit != 0 && hit == e.hit(at) && e.n(hit).flags&flagClickable != 0 &&
+					!e.within(hit, f.tx.id) && !e.within(f.tx.id, hit) {
+					f.releaseHandle(at, false)
+					e.pointerDown(start, 0, 1, e.mods)
+					e.pointerUp(at, 0, false, e.mods)
+					return true
+				}
+			}
+			f.releaseHandle(at, canceled)
 			return true
 		}
 		if ev.Canceled || ev.Kind == platform.PointerCancel {
@@ -646,9 +734,19 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 		if was.axes&panY == 0 {
 			vy = 0
 		}
-		if o := f.overOf(was.target); o != nil && o.raw != ([2]float32{}) {
+		// 松手与补页同帧时，先同步新边界，再决定是否回弹或继续惯性。
+		if was.axes&panY != 0 {
+			f.syncListScroll(was.target)
+			f.takeListPull(was.target)
+		}
+		// 拖动中加载开始或结束，松手时再调整留白，惯性仍按本次拖动计算。
+		o := f.overOf(was.target)
+		if was.refreshed && o != nil && o.raw == ([2]float32{}) && o.over[1] != f.refreshHold(was.target) {
+			f.startBounce(was.target, 0, 0)
+		}
+		if o != nil && o.raw != ([2]float32{}) {
 			if tx := e.ext[was.target]; tx != nil && tx.touch != nil && tx.touch.refreshing != nil &&
-				-o.over[1] >= refreshDistance() && !tx.touch.refreshing.Peek() {
+				!was.refreshed && -o.over[1] >= f.refreshDistance(was.target) && !tx.touch.refreshing.Peek() && f.atStart(was.target, panY) {
 				o.fired = true
 				f.haptic("light")
 				r := tx.touch
@@ -660,7 +758,7 @@ func (f *fingers) pointer(ev *platform.SurfaceEvent) bool {
 				})
 			}
 			// The content moves slower than the finger, on the band.
-			f.startBounce(was.target, vx*o.bandSlope(0, f.e, was.target), vy*o.bandSlope(1, f.e, was.target))
+			f.startBounce(was.target, vx*o.bandSlope(0, f, was.target), vy*o.bandSlope(1, f, was.target))
 		} else if e.snap != nil && e.snap.lifted(was.target, vx, vy) {
 			// It snaps paged: it glides to its next place, not flung on.
 		} else if vx, vy, ok := flingSpeed(vx, vy, e.touchCfg); ok {
@@ -768,7 +866,11 @@ func (f *fingers) cancel() {
 // went on to pan, whose lift does.
 func (f *fingers) releaseCaught(was *touchPan) {
 	for _, id := range f.caught {
-		if o := f.overOf(id); o != nil && (!was.panning || id != was.target) && (o.raw != ([2]float32{}) || o.over != ([2]float32{})) {
+		if was.panning && id == was.target {
+			continue
+		}
+		f.syncListScroll(id)
+		if o := f.overOf(id); o != nil && (o.raw != ([2]float32{}) || o.over != ([2]float32{})) {
 			f.startBounce(id, 0, 0)
 		}
 	}
@@ -786,7 +888,10 @@ func (f *fingers) follows(id nodeID) bool {
 	if xe == nil || xe.onPointer == nil || xe.fingerPans {
 		return false
 	}
-	return !f.scrollsItself(id) || xe.touch != nil && xe.touch.drags != 0
+	if xe.touch != nil && xe.touch.drags != 0 {
+		return true
+	}
+	return !f.scrollsItself(id) && (xe.touch == nil || xe.touch.scrollAxes == 0)
 }
 
 // handlesScroll reports whether id handles scrolling itself via OnScroll,
@@ -800,6 +905,21 @@ func (f *fingers) handlesScroll(id nodeID) bool {
 // draws in its OnScroll, as the code editor and a terminal.
 func (f *fingers) scrollsItself(id nodeID) bool {
 	return f.handlesScroll(id) && f.e.n(id).flags&flagTextInput != 0
+}
+
+// TouchScrollable 声明自绘控件由 OnScroll 接收指定方向的手指拖动和惯性滚动。
+func (el *Element) TouchScrollable(horizontal, vertical bool) *Element {
+	if id := el.node(); id != 0 {
+		t := el.c.e.touchOf(id)
+		t.scrollAxes = 0
+		if horizontal {
+			t.scrollAxes |= panX
+		}
+		if vertical {
+			t.scrollAxes |= panY
+		}
+	}
+	return el
 }
 
 // overScroller reports whether a finger at x, y is on what scrolls, whose
@@ -832,11 +952,18 @@ func (f *fingers) scrollsAlong(id nodeID) (v, h bool) {
 	if n.kind == kindGroup || xe == nil {
 		return false, false
 	}
+	if xe.touch != nil && xe.touch.scrollAxes != 0 && xe.onScroll != nil {
+		return xe.touch.scrollAxes&panY != 0, xe.touch.scrollAxes&panX != 0
+	}
 	bounce := overscrollKind != overscrollNone && xe.touch != nil && xe.touch.alwaysBounce
 	pull := bounce || xe.touch != nil && xe.touch.refreshing != nil
 	if vl := virtualList(xe); vl != nil {
 		_, content, view := vl.bar()
-		return content > view+0.5 || pull, false
+		if side, ok := vl.(sideBar); ok {
+			_, width, viewport := side.barX()
+			h = width > viewport+0.5
+		}
+		return content > view+0.5 || pull, h
 	}
 	sx, sy := e.style(id).scrolls()
 	v = sy && (xe.contentH > n.h+0.5 || pull)
@@ -1000,7 +1127,7 @@ func (f *fingers) dragsPress(axis panAxes) bool {
 	n := e.n(p)
 	crosswise := axis == panY && n.w > n.h || axis == panX && n.h > n.w
 	if crosswise {
-		if id, _ := f.panTarget(f.t.x0, f.t.y0, axis); id != 0 {
+		if id, _ := f.panTarget(f.t.x0, f.t.y0, axis, 0); id != 0 {
 			return false
 		}
 		for id := e.n(p).parent; id != 0; id = e.n(id).parent {
@@ -1064,7 +1191,7 @@ func (f *fingers) takesVerticalDrag(x, y, dy float32) bool {
 			} else if n.h > n.w {
 				return true
 			}
-		} else if f.handlesScroll(id) {
+		} else if f.handlesScroll(id) && (xe.touch == nil || xe.touch.scrollAxes == 0) {
 			return true
 		}
 		if v, _ := f.scrollsAlong(id); v {
@@ -1085,6 +1212,10 @@ func (f *fingers) atStart(id nodeID, axis panAxes) bool {
 	}
 	if vl := virtualList(xe); vl != nil {
 		if axis == panX {
+			if side, ok := xe.virt.(sideBar); ok {
+				off, _, _ := side.barX()
+				return off <= 0
+			}
 			return true
 		}
 		off, _, _ := vl.bar()
@@ -1100,7 +1231,7 @@ func (f *fingers) atStart(id nodeID, axis panAxes) bool {
 func (f *fingers) pressOn(id nodeID) {
 	e, t := f.e, &f.t
 	p := Point{t.x0, t.y0}
-	e.ptr, e.pointer, e.pointerIn = PointerTouch, p, true
+	e.ptr, e.pointer, e.pointerIn = PointerTouch, p, false
 	e.pressed, e.pressButton = id, 0
 	e.pressAt, e.pressBy = p, PointerTouch
 	e.setState(id, statePressed, true)
@@ -1125,25 +1256,39 @@ func (f *fingers) unhover() {
 	f.e.setHover(0)
 }
 
-// panTarget returns the innermost scroll container under x, y that scrolls
-// along axis, which the finger keeps until it lifts, and the axes it pans:
-// along axis, or both where the container scrolls both ways. It returns 0
-// when there is none.
-func (f *fingers) panTarget(x, y float32, axis panAxes) (nodeID, panAxes) {
+// panTarget 选出本次手势的滚动容器及其滚动轴。
+func (f *fingers) panTarget(x, y float32, axis panAxes, fingerDY float32) (nodeID, panAxes) {
 	e := f.e
-	// A pan over a disabled element scrolls what is around it.
+	var edgeTarget nodeID
+	edgeAxes := axis
 	for id := e.aroundDisabled(e.deepHit(Point{x, y})); id != 0; id = e.n(id).parent {
+		// 1. 只考虑命中链上支持当前滚动轴的容器。
 		v, h := f.scrollsAlong(id)
-		switch {
-		case v && h:
-			return id, panX | panY
-		case v && axis == panY:
-			return id, panY
-		case h && axis == panX:
-			return id, panX
+		if axis == panY && !v || axis == panX && !h {
+			continue
+		}
+		axes := axis
+		if v && h {
+			axes = panX | panY
+		}
+		if axis != panY || fingerDY == 0 {
+			return id, axes
+		}
+		// 2. 纵向优先选择还能滚动的容器，或正在接收顶部下拉刷新的容器。
+		xe := e.ext[id]
+		if xe.touch != nil && (xe.touch.scrollAxes != 0 || xe.touch.alwaysBounce && overscrollKind != overscrollNone) {
+			return id, axes
+		}
+		_, off, _, end, _ := e.scrollLimits(id)
+		if fingerDY > 0 && (off > 0 || f.pulls(id)) || fingerDY < 0 && off < end {
+			return id, axes
+		}
+		if edgeTarget == 0 {
+			edgeTarget, edgeAxes = id, axes
 		}
 	}
-	return 0, axis
+	// 3. 同向都已到边时，由最内层容器接收越界手势。
+	return edgeTarget, edgeAxes
 }
 
 // overOf returns what target shows past its ends, nil for nothing.
@@ -1176,26 +1321,30 @@ func (f *fingers) state(id nodeID) *overState {
 // pan scrolls by dx, dy what a finger at x, y moves: the innermost element
 // handling scrolls itself takes it, as a text area, or else the container
 // the finger locked to, and past its ends its overscroll. It reports
-// whether something moved.
-func (f *fingers) pan(target nodeID, axes panAxes, x, y, dx, dy float32, momentum bool) bool {
+// whether something moved and the fraction of a fling left past the edge.
+func (f *fingers) pan(target nodeID, axes panAxes, x, y, dx, dy float32, momentum bool) (bool, float32) {
 	e := f.e
 	if target != 0 && int(target) < len(e.nodes) && e.disabledIn(target, 0) {
-		return false // disabled since the pan began
+		return false, 0 // disabled since the pan began
 	}
 	// What OnScroll hears: a finger's moves, as a touchpad's.
+	previous, dispatching := e.wheel, e.dispatchingWheel
+	e.dispatchingWheel = true
+	defer func() { e.wheel, e.dispatchingWheel = previous, dispatching }()
 	e.wheel = ScrollEvent{X: x, Y: y, DX: dx, DY: dy, Precise: true, Momentum: momentum, Mods: e.mods}
 	for id := e.aroundDisabled(e.deepHit(Point{x, y})); id != 0 && id != target; id = e.n(id).parent {
-		if xe := e.ext[id]; xe != nil && xe.onScroll != nil && virtualList(xe) == nil {
+		if xe := e.ext[id]; xe != nil && xe.onScroll != nil && virtualList(xe) == nil &&
+			(xe.touch == nil || xe.touch.scrollAxes == 0) {
 			took := false
 			fn := xe.onScroll
 			e.handle(func() { took = fn(dx, dy) })
 			if took {
-				return true
+				return true, 0
 			}
 		}
 	}
 	if target == 0 || int(target) >= len(e.nodes) || e.n(target).flags&flagRemoved != 0 {
-		return false
+		return false, 0
 	}
 	if axes&panX == 0 {
 		dx = 0
@@ -1203,33 +1352,75 @@ func (f *fingers) pan(target nodeID, axes panAxes, x, y, dx, dy float32, momentu
 	if axes&panY == 0 {
 		dy = 0
 	}
-	moved := false
-	if dx != 0 && f.panAxis(target, 0, dx, momentum) {
-		moved = true
+	if xe := e.ext[target]; xe != nil && xe.touch != nil && xe.touch.scrollAxes != 0 && xe.onScroll != nil {
+		if dx == 0 && dy == 0 {
+			return false, 0
+		}
+		took := false
+		e.handle(func() { took = xe.onScroll(dx, dy) })
+		return took, 0
 	}
-	if dy != 0 && f.panAxis(target, 1, dy, momentum) {
-		moved = true
+	// 两轴都到边后才结束惯性，取最后撞边的轴剩余的时间比例。
+	moved, remaining := false, float32(1)
+	for axis, d := range [2]float32{dx, dy} {
+		if d == 0 {
+			continue
+		}
+		went, left := f.panAxis(target, axis, d, momentum)
+		moved = moved || went
+		remaining = min(remaining, left)
 	}
 	if moved {
 		f.state(target).barsUntil = f.now().Add(indicatorHold)
 		e.fingersMove = true
 		e.wake()
 	}
-	return moved
+	return moved, remaining
+}
+
+// syncListScroll brings a virtual list's scroll origin up to date without
+// laying it out. The position change from data is not a gesture delta.
+func (f *fingers) syncListScroll(id nodeID) bool {
+	if xe := f.e.ext[id]; xe != nil {
+		if v, ok := xe.virt.(interface{ syncScrollItems() bool }); ok {
+			return v.syncScrollItems()
+		}
+	}
+	return false
+}
+
+// takeListPull turns a pull caught by this gesture into real scroll.
+func (f *fingers) takeListPull(id nodeID) {
+	if o := f.overOf(id); o != nil && o.prepended {
+		if v, ok := f.e.ext[id].virt.(interface{ scrollListPull(float64) float64 }); ok {
+			f.rebaseListPull(id, v.scrollListPull)
+		}
+	}
 }
 
 // panAxis moves id along an axis, 0 across and 1 down: what its
 // overscroll takes back first, then its content, and the rest into its
 // overscroll, as a finger does. A fling's rest becomes a spring's speed
 // instead (step).
-func (f *fingers) panAxis(id nodeID, axis int, d float32, momentum bool) bool {
+func (f *fingers) panAxis(id nodeID, axis int, d float32, momentum bool) (bool, float32) {
 	e := f.e
+	if axis == 1 {
+		f.syncListScroll(id)
+		if !momentum {
+			f.takeListPull(id)
+		}
+	}
 	o := f.state(id)
+	// 1. 下一次下拉从仍然显示的刷新留白开始。
+	if axis == 1 && !momentum && o.raw[axis] == 0 && o.over[axis] < 0 && f.refreshHold(id) != 0 {
+		o.raw[axis] = f.rawFor(id, axis, o.over[axis])
+	}
+	// 2. 先收起越界留白，再滚动内容；剩余位移进入越界拉伸。
 	if raw := o.raw[axis]; raw != 0 {
 		if n := raw + d; n*raw > 0 {
 			o.raw[axis] = n
 			f.setOver(id, o, axis)
-			return true
+			return true, 0
 		} else {
 			d = n
 			o.raw[axis] = 0
@@ -1243,8 +1434,17 @@ func (f *fingers) panAxis(id nodeID, axis int, d float32, momentum bool) bool {
 			off, _, _ := vl.bar()
 			fn := xe.onScroll
 			e.handle(func() { fn(0, d) })
-			off2, _, _ := vl.bar()
+			off2, content, view := vl.bar()
+			// 虚拟列表布局前就把惯性撞边、下拉越过页首的余量交给回弹。
+			if momentum || off2 < 0 && f.pulls(id) {
+				off2 = max(0, min(off2, content-view))
+			}
 			went = float32(off2 - off)
+		} else if side, ok := xe.virt.(sideBar); ok {
+			before, _, _ := side.barX()
+			e.handle(func() { xe.onScroll(d, 0) })
+			after, _, _ := side.barX()
+			went = float32(after - before)
 		}
 	} else {
 		x0, y0 := xe.scrollX, xe.scrollY
@@ -1262,13 +1462,19 @@ func (f *fingers) panAxis(id nodeID, axis int, d float32, momentum bool) bool {
 		e.snap.scrolled(id)
 	}
 	left := d - went
-	if abs32(left) < 1e-3 || momentum || !f.canOverscroll(id, axis) {
-		return went != 0
+	if abs32(left) < 1e-3 {
+		return went != 0, 0
+	}
+	if momentum {
+		return went != 0, min(1, max(0, left/d))
+	}
+	if !f.canOverscroll(id, axis) && !(axis == 1 && left < 0 && f.pulls(id)) {
+		return went != 0, 0
 	}
 	o.raw[axis] = left
 	o.thrown = false
 	f.setOver(id, o, axis)
-	return true
+	return true, 0
 }
 
 // canOverscroll reports whether a finger takes id past its ends along
@@ -1290,15 +1496,16 @@ func (f *fingers) pulls(id nodeID) bool {
 	return xe != nil && xe.touch != nil && xe.touch.refreshing != nil
 }
 
-// bandDim is the length the rubber band of id's overscroll stretches over
-// along axis: the view's, a quarter of it for Android's stretch.
+// bandDim 计算越界阻尼的距离尺度。
 func (f *fingers) bandDim(id nodeID, axis int) float32 {
+	// 1. 取滚动轴的视口尺寸。
 	n := f.e.n(id)
 	dim := n.w
 	if axis == 1 {
 		dim = n.h
 	}
-	if overscrollKind == overscrollStretch && !f.pulls(id) {
+	// 2. Android 普通拉伸取四分之一；已平移的下拉继续按完整视口计算。
+	if overscrollKind == overscrollStretch && !f.pulls(id) && !(axis == 1 && f.e.x(id).overY < 0) {
 		dim *= 0.25
 	}
 	return dim
@@ -1318,49 +1525,44 @@ func (f *fingers) setOver(id nodeID, o *overState, axis int) {
 	f.showOver(id, o)
 }
 
-// showOver moves what id holds to where its overscroll shows; on
-// Android, it stretches it where it is (stretch), and a pull to
-// refresh's indicator comes down over it.
+// showOver 将下拉刷新的位移应用到内容；Android 其余越界仍按原轴拉伸。
 func (f *fingers) showOver(id nodeID, o *overState) {
 	e := f.e
-	if overscrollKind == overscrollStretch {
-		if o.shown == o.over {
-			return
-		}
-		was := o.shown
-		o.shown = o.over
-		if f.pulls(id) && was[1] <= 0 && o.over[1] <= 0 && was[0] == 0 && o.over[0] == 0 {
-			// The indicator alone moves.
-			e.mark(id, dirtyPaint)
-			return
-		}
-		active := o.over != ([2]float32{}) && (!f.pulls(id) || o.over[0] != 0 || o.over[1] > 0)
-		if !active {
-			if o.layer != nil {
-				if o.layer.drawn {
-					e.forgetPaint(id)
-				}
-				o.layer.drop()
-				o.layer = nil
-			}
-			e.mark(id, dirtyPaint)
-			return
-		}
-		if o.layer != nil && o.layer.apart {
-			// Fallback without a stretch layer: what it holds paints stretched anew.
-			e.markTree(id, dirtyPaint)
-			return
-		}
-		// Only the scroll container's own stretched layer quad needs to update;
-		// children inside the layer only repaint when a descendant marks dirtyPaint.
-		e.mark(id, dirtyRedraw)
-		return
-	}
 	xe := e.x(id)
-	if xe.overX == o.over[0] && xe.overY == o.over[1] {
+	move := o.over
+	if overscrollKind == overscrollStretch {
+		// 1. 顶部下拉只移动，不拉伸。禁用刷新时让已经开始的回弹走完。
+		stretch := o.over
+		move = [2]float32{}
+		if stretch[1] < 0 && (f.pulls(id) || xe.overY < 0) && !f.swipes(id) && (virtualList(xe) != nil || f.pulls(id)) {
+			move[1], stretch[1] = stretch[1], 0
+		}
+		if o.shown != stretch {
+			was := o.shown
+			o.shown = stretch
+			if f.pulls(id) && was[1] <= 0 && stretch[1] <= 0 && was[0] == 0 && stretch[0] == 0 {
+				e.mark(id, dirtyPaint)
+			} else if stretch == ([2]float32{}) || f.pulls(id) && stretch[0] == 0 && stretch[1] < 0 {
+				if o.layer != nil {
+					if o.layer.drawn {
+						e.forgetPaint(id)
+					}
+					o.layer.drop()
+					o.layer = nil
+				}
+				e.mark(id, dirtyPaint)
+			} else if o.layer != nil && o.layer.apart {
+				e.markTree(id, dirtyPaint)
+			} else {
+				e.mark(id, dirtyRedraw)
+			}
+		}
+	}
+	// 2. 绘制、命中和辅助功能使用同一份内容偏移。
+	if xe.overX == move[0] && xe.overY == move[1] {
 		return
 	}
-	xe.overX, xe.overY = o.over[0], o.over[1]
+	xe.overX, xe.overY = move[0], move[1]
 	e.moved++
 	e.mark(id, dirtyPaint|dirtyAccess)
 }
@@ -1382,18 +1584,14 @@ func rubberband(d, dim float32) float32 {
 
 // bandSlope is how far the content moves for each DIP the finger does,
 // past the end along axis.
-func (o *overState) bandSlope(axis int, e *engine, id nodeID) float32 {
-	n := e.n(id)
-	dim := n.w
-	if axis == 1 {
-		dim = n.h
-	}
+func (o *overState) bandSlope(axis int, f *fingers, id nodeID) float32 {
+	dim := f.bandDim(id, axis)
 	if dim <= 0 {
 		return 0
 	}
 	const c = 0.55
 	k := abs32(o.raw[axis])*c/dim + 1
-	return 1 / (k * k)
+	return c / (k * k)
 }
 
 // rawFor is how far a finger goes past the end to show over, setOver's
@@ -1463,19 +1661,46 @@ func (f *fingers) settle(id nodeID) {
 		o.fired = false
 		return
 	}
-	if f.t.down && f.t.panning && f.t.target == id {
+	if f.holds(id) {
+		f.t.refreshed = true
 		return
 	}
 	f.startBounce(id, 0, 0)
 }
 
-// refreshHold is where id's content rests down past its top: while it
-// refreshes, as far as a pull to refresh.
+// refreshHold 返回刷新时内容停靠的越界距离。
 func (f *fingers) refreshHold(id nodeID) float32 {
-	if xe := f.e.ext[id]; xe != nil && xe.touch != nil && xe.touch.refreshing != nil && xe.touch.refreshing.Peek() {
-		return -refreshDistance()
+	// 1. 仅在顶部停靠刷新留白。
+	if xe := f.e.ext[id]; xe != nil && xe.touch != nil && xe.touch.refreshing != nil && xe.touch.refreshing.Peek() && f.atStart(id, panY) {
+		return -f.refreshDistance(id)
 	}
 	return 0
+}
+
+// listPrepended leaves an unheld spring to finish normally, but allows
+// the next drag to pick up the point already under the finger.
+func (f *fingers) listPrepended(id nodeID) {
+	if o := f.overOf(id); o != nil && o.over[1] < 0 {
+		o.prepended = true
+	}
+}
+
+// rebaseListPull exchanges visible translation for measured scroll travel.
+// Only the part that did not fit at the new edge stays elastic.
+func (f *fingers) rebaseListPull(id nodeID, scroll func(float64) float64) {
+	o := f.overOf(id)
+	if o == nil || !o.prepended {
+		return
+	}
+	o.prepended = false
+	if o.over[1] >= 0 {
+		return
+	}
+	visible := max(0, -f.e.ext[id].overY)
+	travel := float32(scroll(float64(visible)))
+	o.over[1] = -visible + travel
+	o.raw[1], o.v[1] = f.rawFor(id, 1, o.over[1]), 0
+	f.showOver(id, o)
 }
 
 // catchBounces has a finger going down hold what springs back where it
@@ -1513,13 +1738,15 @@ func (f *fingers) tick(now time.Time) bool {
 		moving = true
 	}
 	if dt > 0 {
-		f.stepAt = now
 		if len(f.bouncing) > 0 {
 			f.bounceStep(min(dt, 0.05), now)
 		}
 	}
 	if f.flingStep(now) {
 		moving = true
+	}
+	if dt > 0 {
+		f.stepAt = now
 	}
 	if len(f.bouncing) > 0 {
 		moving = true
@@ -1554,45 +1781,51 @@ func (f *fingers) tick(now time.Time) bool {
 func (f *fingers) bounceStep(dt float32, now time.Time) {
 	kept := f.bouncing[:0]
 	for _, id := range f.bouncing {
+		prepended := f.syncListScroll(id)
 		o := f.overOf(id)
 		if o == nil {
 			continue
 		}
-		going := false
-		for axis := range o.over {
-			if axis == 1 && o.swipe.ease != swipeStill {
-				if f.swipeStep(id, o, now) {
-					going = true
-				}
-				continue
-			}
-			to := float32(0)
-			if axis == 1 {
-				to = f.refreshHold(id)
-			}
-			x := o.over[axis] - to
-			v := o.v[axis]
-			if x == 0 && v == 0 {
-				continue
-			}
-			const w = springOmega
-			b := v + w*x
-			k := float32(math.Exp(float64(-w * dt)))
-			nx := (x + b*dt) * k
-			nv := (b - w*(x+b*dt)) * k
-			if abs32(nx) < 0.1 && abs32(nv) < 5 {
-				o.over[axis], o.v[axis] = to, 0
-				continue
-			}
-			o.over[axis], o.v[axis] = nx+to, nv
-			going = true
-		}
-		f.showOver(id, o)
-		if going {
+		// Paint the reanchored page once at the old spring position.
+		if prepended && o.prepended || f.stepBounce(id, o, dt, now) {
 			kept = append(kept, id)
 		}
 	}
 	f.bouncing = kept
+}
+
+// stepBounce 只推进指定容器的回弹，其他容器仍按整帧推进。
+func (f *fingers) stepBounce(id nodeID, o *overState, dt float32, now time.Time) bool {
+	going := false
+	for axis := range o.over {
+		if axis == 1 && o.swipe.ease != swipeStill {
+			going = f.swipeStep(id, o, now) || going
+			continue
+		}
+		to := float32(0)
+		if axis == 1 {
+			to = f.refreshHold(id)
+		}
+		x := o.over[axis] - to
+		v := o.v[axis]
+		if x == 0 && v == 0 {
+			continue
+		}
+		const w = springOmega
+		b := v + w*x
+		k := float32(math.Exp(float64(-w * dt)))
+		nx := (x + b*dt) * k
+		nv := (b - w*(x+b*dt)) * k
+		// 越界回弹到停靠位置即结束，不向另一侧继续拉伸。
+		if (x != 0 && x*nx <= 0) || (abs32(nx) < 0.1 && abs32(nv) < 5) {
+			o.over[axis], o.v[axis] = to, 0
+			continue
+		}
+		o.over[axis], o.v[axis] = nx+to, nv
+		going = true
+	}
+	f.showOver(id, o)
+	return going
 }
 
 // flingStep moves flinging content on to now, slowing it down, and stops
@@ -1637,7 +1870,8 @@ func (f *fingers) flingStep(now time.Time) bool {
 	if dy != 0 {
 		axes |= panY
 	}
-	if !f.pan(fl.target, axes, fl.x, fl.y, dx, dy, true) {
+	moved, remaining := f.pan(fl.target, axes, fl.x, fl.y, dx, dy, true)
+	if !moved || remaining > 0 {
 		fl.on = false
 		if fl.target != 0 && !f.e.reduceMotion {
 			vx, vy := float32(0), float32(0)
@@ -1652,8 +1886,13 @@ func (f *fingers) flingStep(now time.Time) bool {
 				vy = fl.vy
 			}
 			if vx != 0 || vy != 0 {
+				dt := min(float32(now.Sub(f.stepAt).Seconds()), 0.05) * remaining
 				f.startBounce(fl.target, vx, vy)
-				f.state(fl.target).thrown = true
+				o := f.state(fl.target)
+				o.thrown = true
+				if dt > 0 {
+					f.stepBounce(fl.target, o, dt, now)
+				}
 			}
 		}
 		return false
@@ -1703,6 +1942,9 @@ func (f *fingers) longPress() {
 	t.holds = 0
 	if id == 0 || !t.down || t.panning || e.n(id).flags&flagRemoved != 0 || e.disabledIn(id, 0) {
 		return
+	}
+	if f.tx.held == handleCaret {
+		f.tx.held = handleNone
 	}
 	f.haptic("medium")
 	p := Point{t.lx, t.ly}
@@ -1955,13 +2197,26 @@ func (f *fingers) paint(p *Painter, id nodeID, box Rect) {
 	if o.thrown && !spinning {
 		return
 	}
-	if overscrollKind == overscrollStretch {
+	alpha := min(pulled/f.refreshDistance(id), 1)
+	cx, cy := box.X+box.W/2, box.Y+pulled/2
+	if v := virtualList(f.e.ext[id]); v != nil && !f.swipes(id) {
+		// 指示器放在顶部内边距之后、第一行之前。
+		off, _, _ := v.bar()
+		gap := pulled - float32(off)
+		if gap < 24 {
+			return
+		}
+		cy = box.Y + f.e.style(id).Padding.Top + gap/2
+	}
+	if draw := f.e.ext[id].touch.drawRefresh; draw != nil {
+		draw(p, Point{X: cx, Y: cy}, alpha, spinning)
+		return
+	}
+	if f.swipes(id) {
 		// Android's comes down over the content, on a disc.
 		f.paintSwipe(p, o, box)
 		return
 	}
-	alpha := min(pulled/refreshPull, 1)
-	cx, cy := box.X+box.W/2, box.Y+pulled/2
 	// Spokes, as UIActivityIndicatorView's: the brightest turns while it
 	// spins, and they come one by one as the finger pulls.
 	const spokes = 8
@@ -1989,8 +2244,7 @@ const stretchShare = 0.5
 
 // stretch returns the transform of what id holds, in its box, where
 // Android's stretch shows: grown along the way the finger pulled it past
-// its end, from the other end; nothing for a pull to refresh, whose
-// indicator comes down over the content instead.
+// its end, from the other end. Pulling to refresh moves the content instead.
 func (f *fingers) stretch(id nodeID, box Rect) (scene.Affine, bool) {
 	if overscrollKind != overscrollStretch {
 		return scene.Affine{}, false
@@ -1999,7 +2253,7 @@ func (f *fingers) stretch(id nodeID, box Rect) (scene.Affine, bool) {
 	if o == nil {
 		return scene.Affine{}, false
 	}
-	over := o.over
+	over := o.shown
 	if f.pulls(id) && over[1] < 0 {
 		over[1] = 0
 	}

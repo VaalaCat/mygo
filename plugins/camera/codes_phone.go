@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // supported says there is a system reader.

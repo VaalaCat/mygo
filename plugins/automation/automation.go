@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/automationdiscovery"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/automationdiscovery"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/surface"
 )
 
 const desktop = runtime.GOOS == "darwin" || runtime.GOOS == "linux" || runtime.GOOS == "windows"

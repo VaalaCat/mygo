@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // setTrayFileDrop and destroyTrayFileDrop are linked by LinkTrayFileDrop so

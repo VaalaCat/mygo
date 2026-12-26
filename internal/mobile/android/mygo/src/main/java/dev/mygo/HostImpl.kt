@@ -42,6 +42,7 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import java.io.IOException
@@ -71,6 +72,8 @@ object HostImpl : HostCalls {
     var ime = androidx.core.graphics.Insets.NONE
         private set
 
+    private var imeAnimation: WindowInsetsAnimationCompat? = null
+
     private const val ASK_NOTIFICATIONS = 0x6d7a
     private var pendingNotes = ArrayList<NotifyCall>()
 
@@ -83,9 +86,38 @@ object HostImpl : HostCalls {
             root = FrameLayout(context)
             ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
                 bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-                ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+                if (imeAnimation == null) ime = insets.getInsets(WindowInsetsCompat.Type.ime())
                 Navigation.insetsChanged()
                 insets
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                // The layout pass between prepare and start already carries the end position.
+                ViewCompat.setWindowInsetsAnimationCallback(root, object : WindowInsetsAnimationCompat.Callback(
+                    WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
+                ) {
+                    override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+                        if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) imeAnimation = animation
+                    }
+
+                    override fun onProgress(insets: WindowInsetsCompat, runningAnimations: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
+                        val next = insets.getInsets(WindowInsetsCompat.Type.ime())
+                        if (imeAnimation != null && next.bottom != ime.bottom) {
+                            ime = next
+                            Navigation.insetsChanged()
+                        }
+                        return insets
+                    }
+
+                    override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                        if (animation !== imeAnimation) return
+                        imeAnimation = null
+                        val finalInsets = ViewCompat.getRootWindowInsets(root)
+                        if (finalInsets == null) ViewCompat.requestApplyInsets(root) else {
+                            ime = finalInsets.getInsets(WindowInsetsCompat.Type.ime())
+                            Navigation.insetsChanged()
+                        }
+                    }
+                })
             }
             root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
                 if (r - l != or - ol || b - t != ob - ot) for (w in windows.values) w.reportSize()
@@ -106,6 +138,7 @@ object HostImpl : HostCalls {
 
     fun detach(a: Activity) {
         if (activity === a) {
+            imeAnimation = null
             Navigation.detachActivity()
             activity = null
         }

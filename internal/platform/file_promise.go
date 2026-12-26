@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // FileDrag starts a native drag of promised files on the main thread.

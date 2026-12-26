@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/contentrules"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/contentrules"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // WebView2 has no content blockers, so a window applying content rules

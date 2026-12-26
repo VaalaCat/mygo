@@ -1,11 +1,11 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/i18n"
+	"github.com/VaalaCat/mygo/i18n"
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // What a Tester's window does of the platform features (platform.go):

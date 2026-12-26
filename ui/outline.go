@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // outlineCellStyle lays out the first cell of an OutlineTable's rows: the
 // indentation and the arrow before the cell's content.

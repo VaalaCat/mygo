@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"strings"
 
-	androidHost "github.com/egoist/mygo/internal/mobile/android"
+	androidHost "github.com/VaalaCat/mygo/internal/mobile/android"
 )
 
 // The Android app is the Kotlin host (internal/mobile/android), a Gradle
@@ -202,7 +202,7 @@ func (t *androidToolchain) buildGo(ctx context.Context, c, dc *Config, tk *task,
 	}
 	ldflags := "-s -w" + packageFlags(dc, "android")
 	if !opts.debug {
-		ldflags += " -X github.com/egoist/mygo.production=1"
+		ldflags += " -X github.com/VaalaCat/mygo.production=1"
 	}
 	ldflags += " -X " + ldflagsQuote("runtime.godebugDefault="+androidGodebugDefault(ctx, c, env, buildFlags))
 	ldflags += extraLDFlags()

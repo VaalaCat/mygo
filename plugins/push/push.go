@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 const pluginID = "push"

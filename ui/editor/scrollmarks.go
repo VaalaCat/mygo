@@ -1,6 +1,6 @@
 package editor
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // ScrollMark colors the range of lines [Start, End) on a State's vertical
 // scroll bar. Lines are numbered from zero. Ranges are clipped to the

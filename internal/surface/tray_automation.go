@@ -1,6 +1,6 @@
 package surface
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // TrayAutomation is the optional connection between a Tray and an inspector.
 // The callbacks are called on the main thread. The core only creates this

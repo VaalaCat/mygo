@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 // An update keeps the version it replaced until the new one has started

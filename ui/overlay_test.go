@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // popoverApp is a view with a button toggling a popover, and others
@@ -256,6 +256,122 @@ func TestDialog(t *testing.T) {
 	tt.Key(0, KeyN)
 	if !slices.Equal(got, []string{"n"}) {
 		t.Errorf("got %q after the dialog closed", got)
+	}
+}
+
+func TestDialogProgrammaticFocus(t *testing.T) {
+	for _, tc := range []struct {
+		target, wantFocus string
+	}{
+		{"Background button", "First in dialog"},
+		{"Background input", "First in dialog"},
+		{"Second in dialog", "Second in dialog"},
+		{"Above dialog", "Above dialog"},
+	} {
+		t.Run(tc.target, func(t *testing.T) {
+			above := NewSignal(false)
+			var backgroundButton, backgroundInput, dialogButton, aboveButton Element
+			tt := NewTester(func() {
+				backgroundButton = Button("Background button")
+				backgroundInput = TextInput(NewSignal("")).Label("Background input")
+				Dialog(NewSignal(true), func(Element) {
+					Button("First in dialog")
+					dialogButton = Button("Second in dialog")
+				})
+				Show(above, func() {
+					Overlay(func() { aboveButton = Button("Above dialog") })
+				})
+			}, 400, 400)
+			above.Set(true)
+			tt.Frame()
+			targets := map[string]Element{
+				"Background button": backgroundButton, "Background input": backgroundInput,
+				"Second in dialog": dialogButton, "Above dialog": aboveButton,
+			}
+			targets[tc.target].Focus()
+			tt.Frame()
+			if !tt.Focused(tc.wantFocus) {
+				t.Errorf("Focus(%q) did not leave focus on %q", tc.target, tc.wantFocus)
+			}
+			if active, _ := tt.TextInputActive(); active {
+				t.Error("a background input activated text input")
+			}
+		})
+	}
+}
+
+func TestDialogFocusReturn(t *testing.T) {
+	for _, tc := range []struct {
+		name, previousFocus  string
+		touch, keyboardClose bool
+		wantFocus, wantInput bool
+	}{
+		{name: "mouse input", previousFocus: "Input", wantFocus: true, wantInput: true},
+		{name: "keyboard input", previousFocus: "Input", keyboardClose: true, wantFocus: true, wantInput: true},
+		{name: "touch input then Escape", previousFocus: "Input", touch: true, keyboardClose: true, wantFocus: true, wantInput: true},
+		{name: "touch input", previousFocus: "Input", touch: true},
+		{name: "touch button", previousFocus: "Button", touch: true, wantFocus: true},
+		{name: "touch read-only input", previousFocus: "Read-only", touch: true, wantFocus: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			open := NewSignal(false)
+			var inputFocused bool
+			tt := NewTester(func() {
+				Column().Children(func() {
+					TextInput(NewSignal("")).Label("Input").OnFocus(func(focused bool) {
+						inputFocused = inputFocused || focused
+					})
+					TextInput(NewSignal("fixed")).ReadOnly(true).Label("Read-only")
+					Button("Button")
+				})
+				Dialog(open, func(Element) {
+					Button("Close").OnClick(func() { open.Set(false) })
+				})
+			}, 400, 400)
+			press := func(label string) {
+				t.Helper()
+				if tc.touch {
+					p := box(t, tt, label).Center()
+					tt.FingerDown(p)
+					tt.FingerUp(p)
+				} else if err := tt.Click(label); err != nil {
+					t.Fatal(err)
+				}
+			}
+			press(tc.previousFocus)
+			if !tt.Focused(tc.previousFocus) {
+				t.Fatalf("%q did not take focus before opening", tc.previousFocus)
+			}
+			if tc.previousFocus == "Input" {
+				if active, _ := tt.TextInputActive(); !active {
+					t.Fatal("text input inactive before opening")
+				}
+				tt.Type("hello")
+			}
+			open.Set(true)
+			tt.Frame()
+			if active, _ := tt.TextInputActive(); active || !tt.Focused("Close") {
+				t.Fatal("the dialog did not take focus from the previous control")
+			}
+			inputFocused = false
+			if tc.keyboardClose {
+				tt.Key(0, KeyEscape)
+			} else {
+				press("Close")
+			}
+			if open.Peek() {
+				t.Fatal("the dialog did not close")
+			}
+			if got := tt.Focused(tc.previousFocus); got != tc.wantFocus {
+				t.Errorf("focus restored to %q = %v, want %v", tc.previousFocus, got, tc.wantFocus)
+			}
+			if active, _ := tt.TextInputActive(); active != tc.wantInput {
+				t.Errorf("text input active after closing = %v, want %v", active, tc.wantInput)
+			}
+			if tc.touch && !tc.wantInput && inputFocused {
+				t.Error("closing briefly restored text input focus")
+			}
+		})
 	}
 }
 
@@ -594,5 +710,176 @@ func TestDialogFor(t *testing.T) {
 	tt.Frame()
 	if tt.HasText("Row") {
 		t.Fatal("clearing the ID left the dialog")
+	}
+}
+
+func TestAnchoredLayerSafeArea(t *testing.T) {
+	for _, kind := range []string{"bottom", "top", "menu", "context", "submenu", "oversize", "overlay", "dialog"} {
+		t.Run(kind, func(t *testing.T) {
+			open := NewSignal(false)
+			var anchor, panel Element
+			tt := NewTester(func() {
+				anchor = Box().Label("anchor").Style(style.Position(style.Absolute), style.Left(288), style.Top(490), style.Width(44), style.Height(44))
+				fill := func(p Element) {
+					panel = p
+					h, w := float32(160), float32(200)
+					if kind == "oversize" || kind == "submenu" {
+						h, w = 700, 500
+					}
+					p.Style(style.Width(w), style.Height(h))
+				}
+				switch kind {
+				case "overlay":
+					Overlay(func() {
+						panel = Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(style.Fill), style.Height(style.Fill))
+					})
+				case "dialog":
+					DialogBase(open, func(b, p Element) { panel = b; p.Style(style.Width(100), style.Height(100)) })
+				case "context":
+					m := ContextMenuBase(anchor, open)
+					m.Popup(fill)
+				case "menu", "submenu":
+					m := anchor.MenuBase(open)
+					m.Popup(func(p Element) {
+						if kind == "menu" {
+							fill(p)
+							return
+						}
+						p.Style(style.Width(140))
+						sub := m.Submenu()
+						sub.Trigger.Label("more").Style(style.Width(140), style.Height(44))
+						sub.Popup(fill)
+					})
+				case "top":
+					PopoverBase(anchor, open, fill, Placement{Side: SideTop})
+				default:
+					PopoverBase(anchor, open, fill)
+				}
+			}, 390, 844)
+			defer tt.Close()
+			tt.SetInsets(44, 18, 300, 12)
+			if kind == "context" {
+				tt.RightClickAt(anchor.Bounds().Center())
+			} else {
+				open.Set(true)
+			}
+			tt.Frame()
+			if kind == "submenu" {
+				if err := tt.Click("more"); err != nil {
+					t.Fatal(err)
+				}
+				tt.Frame()
+			}
+			r := panel.Bounds()
+			a := anchor.Bounds()
+			t.Logf("anchor=%v panel=%v", a, r)
+			if kind == "overlay" || kind == "dialog" {
+				if r != (Rect{0, 0, 390, 844}) {
+					t.Fatal(r)
+				}
+				return
+			}
+			if r.W <= 0 || r.H <= 0 || r.X < 12 || r.Y < 44 || r.X+r.W > 372 || r.Y+r.H > 544 {
+				t.Fatal("outside safe area", r)
+			}
+			if kind != "submenu" && kind != "context" && r.Y+r.H > a.Y {
+				t.Fatal("not above anchor", r)
+			}
+		})
+	}
+}
+
+func TestMenuTouchTrigger(t *testing.T) {
+	for _, drag := range []bool{true, false} {
+		t.Run(map[bool]string{true: "drag", false: "tap"}[drag], func(t *testing.T) {
+			open := NewSignal(false)
+			var sv Element
+			tt := NewTester(func() {
+				sv = ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+					m := MenuBase(open)
+					m.Trigger.Style(style.Width(120), style.Height(100), style.NoShrink(true))
+					m.Popup(func(p Element) { p.Style(style.Width(120), style.Height(60)) })
+					Box().Style(tall)
+				})
+			}, 300, 400)
+			defer tt.Close()
+			p := Point{50, 75}
+			tt.FingerDown(p)
+			tt.Advance(150 * time.Millisecond)
+			if open.Peek() {
+				t.Fatal("opened on press")
+			}
+			if drag {
+				p.Y = 30
+				tt.FingerMove(p)
+			}
+			tt.FingerUp(p)
+			if y, _ := scrollOf(tt, sv); open.Peek() == drag || drag && y <= 0 {
+				t.Fatalf("open=%v scroll=%v", open.Peek(), y)
+			}
+		})
+	}
+}
+
+// TestSubmenuPlacementAndDismiss 验证子菜单的展开方向、悬停和外部点按。
+func TestSubmenuPlacementAndDismiss(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		side           Side
+		opts           []SubmenuOpt
+		hover, swallow bool
+	}{
+		{name: "bottom", side: SideBottom, swallow: true},
+		{name: "top", side: SideTop, swallow: true},
+		{name: "desktop", hover: true},
+		{name: "hover below", side: SideBottom, opts: []SubmenuOpt{{}}, hover: true},
+		{name: "hover above", side: SideTop, opts: []SubmenuOpt{{}}, hover: true},
+		{name: "click and swallow beside", opts: []SubmenuOpt{{ClickOnly: true, SwallowOutside: true}}, swallow: true},
+		{name: "click only", opts: []SubmenuOpt{{ClickOnly: true}}},
+		{name: "swallow only", opts: []SubmenuOpt{{SwallowOutside: true}}, hover: true, swallow: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			open := NewSignal(true)
+			var trigger, panel Element
+			tt := NewTester(func() {
+				m := MenuBase(open)
+				m.Trigger.Style(style.Position(style.Absolute), style.Top(180), style.Left(40), style.Width(120), style.Height(40))
+				m.Popup(func(p Element) {
+					p.Style(style.Width(140))
+					sub := m.Submenu(tc.opts...)
+					trigger = sub.Trigger.Label("more").Style(style.Width(140), style.Height(44))
+					sub.Popup(func(p Element) { panel = p.Style(style.Width(140), style.Height(90)) }, Placement{Side: tc.side, Offset: 2})
+				})
+			}, 500, 600)
+			defer tt.Close()
+			tap := func(p Point) {
+				if tc.side == 0 {
+					tt.ClickAt(p)
+				} else {
+					tt.FingerDown(p)
+					tt.FingerUp(p)
+				}
+				tt.Frame()
+			}
+			a := trigger.Bounds()
+			tt.MoveTo(a.Center())
+			tt.Advance(time.Second)
+			if panel.Valid() != tc.hover {
+				t.Fatalf("hover opened submenu: %v", panel.Valid())
+			}
+			tap(a.Center())
+			r := panel.Bounds()
+			if !panel.Valid() || tc.side == 0 && r.X < a.X+a.W || tc.side != 0 && (r.X != a.X || tc.side == SideBottom && r.Y < a.Y+a.H || tc.side == SideTop && r.Y+r.H > a.Y) {
+				t.Fatal(a, r)
+			}
+			tap(Point{450, 550})
+			if panel.Valid() || open.Peek() != tc.swallow {
+				t.Fatalf("submenu=%v parent=%v", panel.Valid(), open.Peek())
+			}
+			tap(Point{450, 550})
+			if open.Peek() {
+				t.Fatal("parent stayed open")
+			}
+		})
 	}
 }

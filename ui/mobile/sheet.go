@@ -3,8 +3,8 @@ package mobile
 import (
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // SheetOptions are how a Sheet rests.
@@ -17,6 +17,9 @@ type SheetOptions struct {
 	// follows while it shows, as one fitting a list that grows: a change
 	// moves it, in the same order, to the detent it rests at, or the last.
 	DetentsFunc func() []float32
+	// FitContent fits the sheet to its content, up to the tallest detent.
+	// It has one resting height instead of snapping between detents.
+	FitContent bool
 	// NoGrabber hides the grabber at its top.
 	NoGrabber bool
 	// NoDismiss keeps it from going away by a drag, a tap outside or back.
@@ -25,6 +28,8 @@ type SheetOptions struct {
 	Background style.Color
 	// Label names it for assistive technology.
 	Label string
+	// RestoreInputFocus lets the sheet return focus to a desktop text input after closing.
+	RestoreInputFocus bool
 }
 
 // closing is how long a sheet or a drawer takes to go, before it leaves
@@ -49,7 +54,16 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 			ds = o.DetentsFunc()
 		}
 		if len(ds) == 0 {
-			ds = []float32{0.5}
+			return []float32{0.5}
+		}
+		if o.FitContent {
+			tallest := ds[:1]
+			for i := range ds {
+				if ds[i] > tallest[0] {
+					tallest = ds[i : i+1]
+				}
+			}
+			return tallest
 		}
 		return ds
 	}
@@ -75,27 +89,25 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 	detent := ui.NewSignal(closed)
 	shown := ui.NewSignal(false)
 	d := newDrag(c, style.Vertical)
-	stop := func() {} // cancels the timer set, as the sheet goes
-	ui.OnCleanup(func() { stop() })
-	ui.Watch(open.Get, func(o, _ bool) {
-		if o {
+	// Slide up without overshooting the first detent. Drag and dismiss as usual.
+	entrance := &ui.Transition{Animation: ui.Smooth, Pose: true, Colors: true}
+	transition := func() *ui.Transition {
+		if tr := d.transition(); tr == nil || detent.Get() != 0 {
+			return tr
+		}
+		return entrance
+	}
+	ui.Watch(open.Get, func(isOpen, _ bool) {
+		if isOpen {
+			// 不记录背景输入的焦点；Sheet 退场后不再次弹出软键盘。
+			if !o.RestoreInputFocus && !shown.Peek() && c.FocusTakesText() {
+				c.Blur()
+			}
 			shown.Set(true)
-			// From below the window, up to the first detent.
-			stop()
-			stop = c.After(time.Millisecond, func() {
-				if open.Peek() {
-					detent.Set(0)
-				}
-			})
 		} else if shown.Peek() {
 			detent.Set(closed)
 			d.stop()
-			stop()
-			stop = c.After(closing, func() {
-				if !open.Peek() {
-					shown.Set(false)
-				}
-			})
+			ui.OnCleanup(c.After(closing, func() { shown.Set(false) }))
 		}
 	})
 	// rest is how far down the panel rests at detent i, in percent of its
@@ -122,14 +134,32 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 					frac -= d.at.Get() / h
 				}
 				return style.Of(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0),
-					style.Background(scrim(frac)), ui.Animate(d.transition()))
+					style.Background(scrim(frac)), ui.Animate(transition()))
 			})).Modal().OverlayShortcut(0, ui.KeyEscape, dismiss).OnClick(dismiss)
 			back.Children(func() {
 				panel = ui.Column().Style(style.Dynamic(func() style.Attr {
-					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Height(style.Percent(tall()*100)),
+					height := style.Percent(tall() * 100)
+					size := style.Height(height)
+					if o.FitContent {
+						size = style.MaxHeight(height)
+					}
+					return style.Of(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), size,
 						style.Background(bg), style.Radius(overlayRadius()), shadow,
-						style.Y(d.at.Get()), style.TranslatePercent(0, rest(detent.Get())), style.Scale(1), ui.Animate(d.transition()))
+						style.Y(d.at.Get()), style.TranslatePercent(0, rest(detent.Get())), style.Scale(1), ui.Animate(transition()))
 				})).Role(ui.RoleDialog).Label(o.Label).OnClick(func() {}) // clicks in it stay in it
+				// 退场只保留画面，面板内的输入立即结束编辑。
+				ui.Watch(open.Get, func(open, _ bool) {
+					if !open && ui.Untrack(panel.FocusWithin) {
+						c.Blur()
+					}
+				})
+				// Start at the first detent after layout, or reverse a dismissal in place.
+				size := panel.Size()
+				ui.Watch(func() bool { return open.Get() && size.Get().Height > 0 }, func(ready, _ bool) {
+					if ready {
+						detent.Set(0)
+					}
+				})
 				d.on(panel)
 				d.bounds = func() (float32, float32) {
 					h := panel.Bounds().H
@@ -170,17 +200,24 @@ func Sheet(open *ui.Signal[bool], o SheetOptions, content func()) {
 					// its round corners: pulled up past its last detent,
 					// as far as band lets it, it leaves no gap at the
 					// window's bottom.
-					ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(style.Percent(50)),
-						style.Background(bg), style.Dynamic(func() style.Attr { return style.Height(style.Percent(50 + 100/tall())) }))
+					bleed := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(style.Percent(50)), style.Background(bg))
+					if o.FitContent {
+						size := c.Size()
+						bleed.Style(style.Height(func() float32 { return size.Get().Height }))
+					} else {
+						bleed.Style(style.Dynamic(func() style.Attr { return style.Height(style.Percent(50 + 100/tall())) }))
+					}
 					if !o.NoGrabber {
 						ui.Box().Style(style.Width(36), style.Height(5), style.Radius(2.5), style.Background(style.Palette.TextMuted.Alpha(0.35)),
 							style.AlignSelf(style.Center), style.NoShrink(true), style.Top(8))
 						ui.Box().Style(style.Height(12), style.NoShrink(true))
 					}
 					// Clear of the home indicator, which it reaches down under.
-					ui.Column().Style(style.Dynamic(func() style.Attr {
-						return style.Of(style.Grow(1), style.Padding(0, 0, safe.Get().Bottom, 0))
-					})).Children(content)
+					body := ui.Column().Style(style.Grow(1), style.Padding(func() style.Edges { return style.Pad(0, 0, safe.Get().Bottom, 0) }))
+					if o.FitContent {
+						body.Style(style.Shrink(1), style.MinHeight(0))
+					}
+					body.Children(content)
 				})
 			})
 		})

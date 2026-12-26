@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // cookieStore returns the WKHTTPCookieStore of store, nil for the

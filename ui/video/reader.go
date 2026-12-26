@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A Reader decodes the pictures of a video file at the times asked for,

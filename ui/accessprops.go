@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // IgnoreInput makes the element and those inside it ignore the pointer

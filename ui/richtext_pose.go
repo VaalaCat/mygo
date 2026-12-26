@@ -3,8 +3,8 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // A run of a RichText with a Pose shows its words where the pose puts

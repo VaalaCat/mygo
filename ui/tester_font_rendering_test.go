@@ -10,9 +10,9 @@ import (
 
 	"golang.org/x/image/font/gofont/goregular"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TesterOptions.FontRendering applies desktop font rendering settings to a

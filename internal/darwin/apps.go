@@ -11,7 +11,7 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // appDirs are the folders apps are installed in, as Spotlight and Launchpad

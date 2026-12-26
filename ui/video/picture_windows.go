@@ -3,8 +3,8 @@
 package video
 
 import (
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // On Windows, a decoder draws each picture into a texture of its own

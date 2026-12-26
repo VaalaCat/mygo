@@ -5,7 +5,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // A page clicked as soon as its script ran gets the click, though it

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // virtualOptionThreshold is the option count above which the built-in

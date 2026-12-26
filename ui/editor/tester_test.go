@@ -3,8 +3,8 @@ package editor
 import (
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // tester is a ui.Tester with the pointer's methods the editor's tests

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/uihook"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/uihook"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Connector bands join changes whose sides keep their own heights; the

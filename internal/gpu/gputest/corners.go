@@ -1,6 +1,6 @@
 package gputest
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // CornerClipScene has clips that reach into the rounded corners of a clip
 // around them, whose corners must cut what they hold (#1418), at the size

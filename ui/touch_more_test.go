@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Pre-1.0's tests of flings, insets, Draggable under fingers and the
@@ -47,14 +47,14 @@ func TestTouchPansAfterCatchingFling(t *testing.T) {
 		t.Fatalf("the finger did not stop the fling: at %v, was %v", y(), caught)
 	}
 	tt.FingerMove(Point{100, 146})
-	tt.FingerMove(Point{100, 140})
+	tt.FingerMove(Point{100, 142})
 	if y() != caught {
 		t.Errorf("within and at the slop: at %v, was %v", y(), caught)
 	}
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerMove(Point{100, 100})
-	if y() != caught+40 {
-		t.Errorf("dragged 40 up after catching the fling: at %v, want %v", y(), caught+40)
+	if y() != caught+42 {
+		t.Errorf("dragged 42 up after catching the fling: at %v, want %v", y(), caught+42)
 	}
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerUp(Point{100, 40})
@@ -154,7 +154,7 @@ func TestTouchDraggableAxisInScroll(t *testing.T) {
 	tt.Advance(16 * time.Millisecond)
 	tt.FingerMove(Point{101, 20})
 	tt.Frame()
-	if y, _ := scrollOf(tt, sv); off.Peek().X != 0 || y != 10 {
+	if y, _ := scrollOf(tt, sv); off.Peek().X != 0 || y != 22 {
 		t.Errorf("down: dragged %v, scrolled %v", off.Peek().X, y)
 	}
 	tt.FingerUp(Point{101, 20})
@@ -368,22 +368,15 @@ func TestKeyboardRevealsFocus(t *testing.T) {
 	}
 }
 
-// showEditMenu taps p twice, to place the caret and tap it, and fails unless
-// the system's edit menu then shows.
+// showEditMenu holds p to select a word and show the system's edit menu.
 func showEditMenu(t *testing.T, tt *Tester, p Point) {
 	t.Helper()
-	tap := func() {
-		tt.Advance(time.Second)
-		tt.FingerDown(p)
-		tt.FingerUp(p)
-		tt.Advance(16 * time.Millisecond)
-	}
-	// Once to place the caret, where it isn't yet.
-	if tap(); tt.h.touch.menu == nil {
-		tap()
-	}
+	tt.FingerDown(p)
+	tt.Advance(time.Second)
+	tt.FingerUp(p)
+	tt.Advance(16 * time.Millisecond)
 	if tt.h.touch.menu == nil {
-		t.Fatal("tapped twice on the caret: no menu")
+		t.Fatal("held on a word: no menu")
 	}
 }
 
@@ -396,7 +389,7 @@ func TestTouchEditMenuGoes(t *testing.T) {
 			Box().Style(style.Height(100), style.NoShrink(true))
 			// Holding text, which the menu chooses all of: an empty one
 			// has nothing to offer while nothing is to paste.
-			Show(open, func() { TextInput(NewSignal("hello")).Style(style.Width(200)).AutoFocus() })
+			Show(open, func() { TextInput(NewSignal("wonderfully")).Style(style.Width(200)).AutoFocus() })
 		})
 	}, 300, 300)
 	tap := func(p Point) {
@@ -405,7 +398,7 @@ func TestTouchEditMenuGoes(t *testing.T) {
 		tt.FingerUp(p)
 		tt.Advance(16 * time.Millisecond)
 	}
-	at := Point{20, 110}
+	at := Point{41, 110}
 	showEditMenu(t, tt, at)
 	tap(at)
 	if menu, _ := tt.EditMenu(); menu != nil {
@@ -417,7 +410,7 @@ func TestTouchEditMenuGoes(t *testing.T) {
 		t.Errorf("a tap elsewhere: the menu stays: %q", menu)
 	}
 	showEditMenu(t, tt, at)
-	tt.Type("a")
+	tt.Type("wonderfully")
 	if menu, _ := tt.EditMenu(); menu != nil {
 		t.Errorf("typed: the menu stays: %q", menu)
 	}
@@ -435,7 +428,7 @@ func TestTouchEditMenuGoesWithDialog(t *testing.T) {
 	open := NewSignal(true)
 	tt := NewTester(func() {
 		Dialog(open, func(Element) {
-			Column().Style(style.Width(200)).Children(func() {
+			Column().Style(style.Width(200), style.Gap(32)).Children(func() {
 				TextInput(NewSignal("hello")).Label("Name").AutoFocus()
 				PrimaryButton("Save").OnClick(func() { open.Set(false) })
 			})
@@ -461,6 +454,40 @@ func TestTouchEditMenuGoesWithDialog(t *testing.T) {
 	tt.Frame()
 	if menu, _ := tt.EditMenu(); menu != nil {
 		t.Errorf("the dialog closed: the menu stays: %q", menu)
+	}
+}
+
+func TestTouchEditMenuGoesWithAdjacentButton(t *testing.T) {
+	withOverscroll(t, overscrollBounce)
+	for _, dx := range []float32{0, .5} {
+		open := NewSignal(true)
+		tt := NewTester(func() {
+			Dialog(open, func(Element) {
+				Column().Style(style.Width(200)).Children(func() {
+					TextInput(NewSignal("hello")).Label("Name").AutoFocus()
+					PrimaryButton("Save").OnClick(func() { open.Set(false) })
+				})
+			})
+		}, 400, 400)
+		defer tt.Close()
+		r := box(t, tt, "Name")
+		showEditMenu(t, tt, Point{r.X + 10, r.Y + r.H/2})
+		f := tt.e.touch.(*fingers)
+		_, _, end, _, ok := f.handles()
+		button := box(t, tt, "Save")
+		p := Point{float32(end.X), button.Y + 2}
+		if !ok || !button.Contains(p) || f.handleAt(p.X, p.Y) == handleNone {
+			t.Fatalf("test point %v does not overlap the selection handle and button %v", p, button)
+		}
+		tt.FingerDown(p)
+		p.X += dx
+		if dx != 0 {
+			tt.FingerMove(p)
+		}
+		tt.FingerUp(p)
+		if menu, _ := tt.EditMenu(); open.Peek() || len(menu) != 0 {
+			t.Errorf("adjacent Save tap with %gpt movement: dialog open=%v, edit menu=%q", dx, open.Peek(), menu)
+		}
 	}
 }
 

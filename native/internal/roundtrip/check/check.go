@@ -13,10 +13,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/native"
-	"github.com/egoist/mygo/native/internal/roundtrip"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/native"
+	"github.com/VaalaCat/mygo/native/internal/roundtrip"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // T is what the checks use of a test: testing.T's methods, which the app

@@ -1,8 +1,8 @@
 package ui
 
 import (
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // ringOpts is how an element's focus ring shows, where the element

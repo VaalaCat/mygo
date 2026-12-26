@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 
 	// MyGo's own strings in the languages the tests show.
-	_ "github.com/egoist/mygo/locales/ja"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
+	_ "github.com/VaalaCat/mygo/locales/ja"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
 )
 
 // The tests' clock stands still: typing joins the step of undo typing

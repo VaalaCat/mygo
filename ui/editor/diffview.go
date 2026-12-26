@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // DiffState is a diff viewer's state, kept by the app across
@@ -148,6 +148,9 @@ type DiffState struct {
 	// the zero DiffLineRange; SelectedLines tells it from line 0 of Old.
 	LineSelection   bool
 	OnLineSelection func(DiffLineRange)
+	// ContextMenu adds items after the built-in menu of either editor.
+	ContextMenu func(m *ui.Menu)
+
 	// OnGutterButton shows a + on the gutter of the line under the
 	// pointer, as to comment on it, and is called with the line when it
 	// is clicked.
@@ -187,9 +190,11 @@ type DiffState struct {
 	// bumped for.
 	changes    *reactive.Signal[uint64]
 	changedKey uint64
-	eds        [2]editor // the old side's and the new side's
-	sides      [2]diffSide
-	oldView    view // the old text, for its lines in a unified view
+	// selection tracks which side owns the keyboard and the line range.
+	selection *reactive.Signal[diffSelection]
+	eds       [2]editor // the old side's and the new side's
+	sides     [2]diffSide
+	oldView   view // the old text, for its lines in a unified view
 	// deletedTops are, for each hunk, the tops of its deleted lines in a
 	// unified view from the top of their block, and the block's bottom
 	// last, as prepare placed them.
@@ -507,7 +512,10 @@ func (d *DiffState) Expanded() bool {
 
 // SelectedLines returns the lines selected by their numbers, and whether
 // there are.
-func (d *DiffState) SelectedLines() (DiffLineRange, bool) { return d.selected, d.hasSel }
+func (d *DiffState) SelectedLines() (DiffLineRange, bool) {
+	d.trackSelection()
+	return d.selected, d.hasSel
+}
 
 // DraggingLines reports whether a drag over the numbers of lines is
 // selecting them, so that an app acting on the lines selected, as a git
@@ -531,6 +539,9 @@ func (d *DiffState) SetSelectedLines(r DiffLineRange, ok bool) {
 		r.Start, r.End = r.End, r.Start
 	}
 	d.selected, d.hasSel, d.selAnchor = r, ok, r.Start
+	if ok {
+		d.clearTextSelections()
+	}
 }
 
 // SetExtraSelectedLines paints further line ranges as selected, beside the
@@ -808,6 +819,11 @@ func (d *DiffState) SetFindQuery(q FindQuery) {
 // CursorPos, CurrentHunk, GoToHunk, Run, Find and FindQuery act in its
 // editor.
 func (d *DiffState) ActiveSide() DiffSide {
+	d.trackSelection()
+	return d.activeSide()
+}
+
+func (d *DiffState) activeSide() DiffSide {
 	if d.oldActive && d.Layout == DiffSplit {
 		return DiffOld
 	}
@@ -887,7 +903,8 @@ func (d *DiffState) sideOptions(old bool) options {
 	}
 	digits := max(3, len(strconv.Itoa(maxLine)))
 	o := options{
-		readOnly: old && !d.oldEditable() || !old && !d.Editable, font: d.Font, lineHeight: d.LineHeight, tabSize: d.TabSize,
+		contextMenu: d.ContextMenu,
+		readOnly:    old && !d.oldEditable() || !old && !d.Editable, font: d.Font, lineHeight: d.LineHeight, tabSize: d.TabSize,
 		wrap: d.Wrap, lineNumbers: LineNumbersOn, whitespace: WhitespaceNone, autoClose: true, bracketColors: d.BracketColors,
 		theme: d.Theme, bindings: d.Bindings, multiCursorModifier: d.MultiCursorModifier, fitContent: d.FitContent, minDigits: digits,
 		scrollPastEnd:  d.ScrollPastEnd && !d.FitContent,
@@ -1084,6 +1101,9 @@ func (d *DiffState) selectLine(side DiffSide, line int, extend bool) {
 	default:
 		d.selected, d.hasSel, d.selAnchor = DiffLineRange{Side: side, Start: line, End: line}, true, line
 	}
+	if d.hasSel {
+		d.clearTextSelections()
+	}
 	if d.OnLineSelection != nil {
 		if d.hasSel {
 			d.OnLineSelection(d.selected)
@@ -1208,6 +1228,9 @@ func (d *DiffState) track() {
 // notifyChanges runs the bindings following the changes when they
 // changed: none until one reads them.
 func (d *DiffState) notifyChanges() {
+	if d.selection != nil {
+		d.selection.Set(d.selectionValue())
+	}
 	if d.changes == nil {
 		return
 	}
@@ -1285,5 +1308,53 @@ func (d *DiffState) syncFind() {
 	}
 	if newChanged {
 		d.eds[1].update()
+	}
+}
+
+// ActiveSelections returns the active editor's byte offsets and the side
+// they belong to. In a unified view the offsets refer to the new text.
+func (d *DiffState) ActiveSelections() ([]Selection, DiffSide) {
+	side := d.ActiveSide()
+	return d.editorOf(side).selections(), side
+}
+
+// SelectionGeometry returns the active text or gutter selection's geometry
+// in window DIPs. A gutter selection has a release but no text caret.
+func (d *DiffState) SelectionGeometry() ui.SelectionGeometry {
+	return d.editorOf(d.ActiveSide()).selectionGeometry(d.hasSel)
+}
+
+func (d *DiffState) clearTextSelections() {
+	for i := range d.eds {
+		ed := &d.eds[i]
+		if len(ed.sels) == 0 {
+			continue
+		}
+		off := ed.primary().head
+		if len(ed.sels) > 1 || !ed.primary().empty() {
+			ed.setSels([]sel{ed.newSel(off, off)}, revealNone)
+		}
+	}
+}
+
+// diffSelection holds what changes independently of either editor's text selections.
+type diffSelection struct {
+	side     DiffSide
+	lines    DiffLineRange
+	selected bool
+}
+
+func (d *DiffState) selectionValue() diffSelection {
+	return diffSelection{d.activeSide(), d.selected, d.hasSel}
+}
+
+// Either editor can become active before a binding has read that side.
+func (d *DiffState) trackSelection() {
+	if d.selection == nil {
+		d.selection = reactive.NewSignal(d.selectionValue()).OwnedWrite()
+	}
+	d.selection.Get()
+	for i := range d.eds {
+		d.eds[i].track()
 	}
 }

@@ -17,7 +17,7 @@ import (
 //     `mygo build` embeds into the app (see SetFrontend).
 //
 // The mygo scheme serves the frontend unless the app handles it itself with
-// protocol.Handle (package github.com/egoist/mygo/protocol).
+// protocol.Handle (package github.com/VaalaCat/mygo/protocol).
 const frontendScheme = "mygo"
 
 var frontend struct {

@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/unsupported"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/unsupported"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 type appController struct {
@@ -286,10 +286,10 @@ func (t theme) SetSource(source string) { t.b.call(&wire.SetAppearance{Source: s
 func (t theme) Preferences() platform.Preferences {
 	var r wire.ThemeReply
 	t.b.call(&wire.Theme{}, &r)
+	t.b.touchConfig = platform.TouchConfig{Slop: r.TouchSlop, PagingSlop: r.PagingTouchSlop, LongPress: int(r.LongPressTimeout), MinFling: r.MinimumFling, MaxFling: r.MaximumFling}
 	return platform.Preferences{Accent: colorOf(r.Accent), ReduceMotion: r.ReduceMotion,
 		ReduceTransparency: r.ReduceTransparency, HighContrast: r.IncreaseContrast, TextScale: r.TextScale,
-		Touch: platform.TouchConfig{Slop: r.TouchSlop, PagingSlop: r.PagingTouchSlop, LongPress: int(r.LongPressTimeout),
-			MinFling: r.MinimumFling, MaxFling: r.MaximumFling}}
+		Touch: t.b.touchConfig}
 }
 
 type power struct {

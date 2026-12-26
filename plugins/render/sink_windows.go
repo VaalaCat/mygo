@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11/device"
+	"github.com/VaalaCat/mygo/internal/gpu/d3d11/device"
 )
 
 // On Windows, a Media Foundation sink writer writes the video, into an
