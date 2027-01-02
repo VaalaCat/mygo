@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // A window's shortcut of a key that types steps aside while a field

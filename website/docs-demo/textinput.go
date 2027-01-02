@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // textinputFruits are what the search field searches.

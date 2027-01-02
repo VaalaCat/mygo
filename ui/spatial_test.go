@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // tile is a box that clicks, with a text in it, as an app builds a card

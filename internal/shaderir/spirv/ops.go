@@ -3,7 +3,7 @@ package spirv
 import (
 	"go/constant"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 func (fn *fnc) unary(e *shaderir.Expr, want shaderir.BasicType) value {

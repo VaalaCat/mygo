@@ -4,10 +4,10 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A color outside sRGB sets its uniform in extended sRGB for a wide

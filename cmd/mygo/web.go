@@ -141,7 +141,7 @@ func webIcon(c *Config) ([]byte, error) {
 func webLDFlags(c *Config, debug bool) string {
 	ldflags := "-s -w" + packageFlags(c, "js")
 	if !debug {
-		ldflags += " -X github.com/egoist/mygo.production=1"
+		ldflags += " -X github.com/VaalaCat/mygo.production=1"
 	}
 	return ldflags + extraLDFlags()
 }

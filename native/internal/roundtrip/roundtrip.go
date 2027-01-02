@@ -11,8 +11,8 @@ import (
 	"iter"
 	"time"
 
-	"github.com/egoist/mygo/native"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/native"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Echo returns what it is given.

@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // movedText is a text laid out at (left, top) DIPs, posed by pose.

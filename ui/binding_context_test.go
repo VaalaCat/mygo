@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Style, property, memo and control-flow bindings created inside a window run

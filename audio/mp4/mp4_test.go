@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/egoist/mygo/audio/flac"
-	"github.com/egoist/mygo/audio/internal/audiotest"
-	"github.com/egoist/mygo/audio/mp4"
+	_ "github.com/VaalaCat/mygo/audio/flac"
+	"github.com/VaalaCat/mygo/audio/internal/audiotest"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 // alac.m4a is the first second of ../flac/testdata/tone.flac in Apple

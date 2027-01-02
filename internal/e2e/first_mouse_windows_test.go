@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	win "github.com/egoist/mygo/internal/windows"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	win "github.com/VaalaCat/mygo/internal/windows"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // TestConsumeActivationClickInactiveInput checks wheel, hover, and file drops

@@ -21,7 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 // Set by `mygo build` with -ldflags -X when mygo.config.ts configures updates:

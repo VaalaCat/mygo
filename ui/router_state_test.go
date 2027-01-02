@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/keepstate"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/keepstate"
+	"github.com/VaalaCat/mygo/style"
 )
 
 func TestRouterJSONRoundTrip(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // streamingRow is a list of one row whose paragraph grows as tokens

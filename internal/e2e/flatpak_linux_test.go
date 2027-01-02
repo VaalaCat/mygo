@@ -13,9 +13,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/linux"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/linux"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // flatpakApp is the helper process of TestFlatpakWebViewApplication: it runs

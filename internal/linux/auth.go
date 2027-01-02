@@ -9,7 +9,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // HTTP authentication and server certificates of pages: the web view's

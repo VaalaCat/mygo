@@ -3,9 +3,9 @@ package ui_test
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/editor"
-	"github.com/egoist/mygo/ui/richtext"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/editor"
+	"github.com/VaalaCat/mygo/ui/richtext"
 )
 
 func TestFocusSelectsText(t *testing.T) {

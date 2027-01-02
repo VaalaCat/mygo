@@ -5,7 +5,7 @@ import (
 	"iter"
 	"strings"
 
-	"github.com/egoist/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/l10n"
 )
 
 func historyRunsEqual(a, b Text, start, end int) bool {

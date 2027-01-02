@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/egoist/mygo/internal/automationdiscovery"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/automationdiscovery"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // maxLine is the longest request a line may hold, as a script to

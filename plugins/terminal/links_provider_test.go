@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // changedCells reports, for each column of row, whether the image changed

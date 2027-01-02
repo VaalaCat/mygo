@@ -3,8 +3,8 @@ package editor
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // What an annotation holds may change on its own, as a writing box changing

@@ -3,9 +3,9 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // NativeGlassSpec is how an element asks for the system's glass

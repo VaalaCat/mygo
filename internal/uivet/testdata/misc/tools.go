@@ -3,8 +3,8 @@ package misc
 import (
 	"fmt"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // An animated value's own signals take writes where the graph reports

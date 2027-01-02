@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/rope"
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // A TextInput's and a TextArea's editor is the TextInputClient the

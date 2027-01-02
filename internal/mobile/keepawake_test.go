@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
 )
 
 // Power.KeepAwake keeps the screen on for all of the app's holds: from the

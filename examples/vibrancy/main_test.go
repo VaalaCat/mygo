@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Over the window's material, the sidebar draws no background, and a

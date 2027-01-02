@@ -6,7 +6,7 @@ import (
 )
 
 func TestAppPlace(t *testing.T) {
-	const mygo = "github.com/egoist/mygo/"
+	const mygo = "github.com/VaalaCat/mygo/"
 	get := runtime.Frame{Function: mygo + "internal/reactive.(*Signal[...]).Get", File: "reactive.go", Line: 1}
 	made := runtime.Frame{Function: mygo + "ui.Element.Children", File: "element.go", Line: 2}
 	code := runtime.Frame{Function: mygo + "ui/markdown.(*CodeBlockView).Code", File: "code.go", Line: 3}

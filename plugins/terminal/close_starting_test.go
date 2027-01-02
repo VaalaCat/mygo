@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/plugins/terminal/internal/pty"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/plugins/terminal/internal/pty"
 )
 
 // outlivesHangup, set to an address, has TestOutlivesHangup stand in for a

@@ -5,8 +5,8 @@ package style
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 // LengthValue is what an attribute of a length takes: a Length or a number of DIPs, or a function, signal or memo

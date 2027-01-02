@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 // Compare with the precomputed-plan-independent, per-lane reference.

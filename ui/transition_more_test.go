@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The tests of transitions from before 1.0 (docs/rfc/pre-1.0-tests/motion.md).

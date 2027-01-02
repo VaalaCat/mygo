@@ -1,10 +1,10 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // WindowActive reports whether the window is drawn as active: the window

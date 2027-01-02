@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/automationdiscovery"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/automationdiscovery"
 )
 
 // Take the time at startup, before main's preflight checks. Nothing

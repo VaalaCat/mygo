@@ -3,7 +3,7 @@ package ui
 import (
 	"slices"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // ForStoreValue is what ForStore takes: what For takes, a store of a

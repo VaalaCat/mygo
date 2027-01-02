@@ -11,11 +11,11 @@ import (
 	"log"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/internal/text"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/internal/text"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The keyboard spans three octaves, C3 to C6, in MIDI note numbers.

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/screencapture"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/plugins/screencapture"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The window takes the display, lists the windows when asked, and takes

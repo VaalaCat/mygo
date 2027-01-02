@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestOtherPlatformUnderlineUnchanged checks that non-Linux platforms keep

@@ -22,7 +22,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/schemeserve"
+	"github.com/VaalaCat/mygo/internal/schemeserve"
 )
 
 var handlers struct {

@@ -3,7 +3,7 @@ package richtext
 import (
 	"sort"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // A paragraph of more than chunkRunes runes, as a log pasted whole or a

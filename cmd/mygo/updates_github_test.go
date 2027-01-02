@@ -17,7 +17,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 type updateTestTransport func(*http.Request) (*http.Response, error)

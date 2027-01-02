@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // switchOffDrawn is ui.Switch's off track in the app's theme: its Border,

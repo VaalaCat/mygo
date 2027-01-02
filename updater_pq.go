@@ -3,8 +3,8 @@
 package mygo
 
 import (
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update/pq"
 )
 
 func init() { verifyPostQuantum = verifyFilePostQuantum }

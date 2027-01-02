@@ -8,8 +8,8 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // Global shortcuts use Carbon's RegisterEventHotKey, which needs no

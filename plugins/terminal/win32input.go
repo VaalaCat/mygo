@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/egoist/mygo/plugins/terminal/internal/vt"
+	"github.com/VaalaCat/mygo/plugins/terminal/internal/vt"
 )
 
 // ConPTY asks for win32-input-mode (DEC private mode 9001, "\x1b[?9001h")

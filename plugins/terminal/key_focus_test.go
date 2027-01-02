@@ -3,7 +3,7 @@ package terminal
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A key whose OnKey moves the focus away leaves nothing behind: the first text

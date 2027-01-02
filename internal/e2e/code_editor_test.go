@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/editor"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/editor"
 )
 
 // The code editor takes the system's input methods: a composition

@@ -3,8 +3,8 @@ package loading
 import (
 	"math"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // drawing is an indicator's frame being painted: its square of side s at

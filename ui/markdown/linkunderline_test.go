@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func TestMarkdownLinkUnderlineAtRest(t *testing.T) {

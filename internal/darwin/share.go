@@ -5,7 +5,7 @@ package darwin
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // nsMinYEdge is the bottom edge of a rectangle in a view that is not

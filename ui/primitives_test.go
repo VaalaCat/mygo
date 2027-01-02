@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/vec"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/vec"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Elements of an app's own take the roles, levels, states, values and

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu"
 )
 
 // TestShadersUpToDate checks that shaders_gen.go was generated from the

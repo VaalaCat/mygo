@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // imFocusSink notes the surface events and lets a test stand in for the

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strconv"
 
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func init() {
@@ -46,7 +46,7 @@ func init() {
 		ui.Link("Privacy policy", "https://example.com/privacy")
 		ui.RichText(func() {
 			ui.Text("Read ")
-			ui.Link("the guide", "https://github.com/egoist/mygo/tree/main/docs/ui")
+			ui.Link("the guide", "https://github.com/VaalaCat/mygo/tree/main/docs/ui")
 			ui.Text(" to get started.")
 		})
 		ui.Link(func() string {

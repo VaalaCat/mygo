@@ -8,11 +8,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/civil"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/civil"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // timeLook is the look of time inputs, made as the first of them is

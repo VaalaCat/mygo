@@ -5,7 +5,7 @@
 // here, for ui/video's constructors to call.
 package videobridge
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // A Picture is a frame of video where its engine left it, as a
 // ui.VideoPicture holds one.

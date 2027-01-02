@@ -4,8 +4,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TextLayout is text laid out by ShapeText, ShapeRichText and
@@ -17,7 +17,7 @@ import (
 // lines were cut. Layouts are cached and shared: read one, never change
 // it.
 //
-// Its methods (go doc github.com/egoist/mygo/internal/text.Layout tells
+// Its methods (go doc github.com/VaalaCat/mygo/internal/text.Layout tells
 // more), whose rectangles have the fields X, Y, W and H:
 //
 //	Caret(index) (x, y, h)              the caret before rune index: its x, its line's top and height

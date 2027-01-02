@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // BenchmarkRenderSprites draws frames of a 2D game at 1920×1080

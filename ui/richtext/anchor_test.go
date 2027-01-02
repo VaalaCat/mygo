@@ -4,8 +4,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // anchorTester shows doc in an editor 300×400, scrolled to paragraph 50

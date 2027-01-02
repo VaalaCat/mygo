@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu"
 )
 
 // TestShaderFitsGLES3Varyings checks the fragment shader's inputs fit in

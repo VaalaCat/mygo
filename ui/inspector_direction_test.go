@@ -5,7 +5,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestInspectorDirection lays the window out right to left with the

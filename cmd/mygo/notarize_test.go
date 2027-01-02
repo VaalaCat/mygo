@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 // TestNotarizeValidationScopesToDarwinTargets verifies that macos.notarize

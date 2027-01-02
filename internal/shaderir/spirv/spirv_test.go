@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/internal/shaderir/glsl"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir/glsl"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/*.spv with glslangValidator")

@@ -19,10 +19,10 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 var errLoopStopped = errors.New("mygo: the event loop has stopped")

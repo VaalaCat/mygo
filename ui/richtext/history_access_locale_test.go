@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/l10n"
-	_ "github.com/egoist/mygo/locales/ja"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	_ "github.com/VaalaCat/mygo/locales/ja"
 )
 
 func TestHistoryIndentUsesLocaleAndSingularCount(t *testing.T) {

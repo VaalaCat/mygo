@@ -1,11 +1,11 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // nodeID is the index of a node in its engine's store; 0 is none.

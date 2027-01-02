@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // gridOf shows n items, "Item i", in a grid view of cells at least 100

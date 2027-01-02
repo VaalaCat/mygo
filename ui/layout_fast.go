@@ -3,8 +3,8 @@ package ui
 import (
 	"unsafe"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // layMeta is a compact, single-cache-line (64-byte) precomputed layout and

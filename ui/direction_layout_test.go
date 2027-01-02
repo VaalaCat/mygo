@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // fixedBox makes a w×h box named label that does not shrink.

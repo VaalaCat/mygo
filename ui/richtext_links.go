@@ -5,9 +5,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The links of a RichText are reached as Links are: Tab and Shift+Tab

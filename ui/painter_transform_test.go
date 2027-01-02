@@ -4,8 +4,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A card turned over in perspective around its center, near the foot of

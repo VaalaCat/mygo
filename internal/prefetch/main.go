@@ -20,8 +20,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/egoist/mygo/internal/download"
-	"github.com/egoist/mygo/internal/nsis"
+	"github.com/VaalaCat/mygo/internal/download"
+	"github.com/VaalaCat/mygo/internal/nsis"
 )
 
 func main() {

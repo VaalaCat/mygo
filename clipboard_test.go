@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/transfer"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func clipboardRelease(t *testing.T, ch <-chan bool) {

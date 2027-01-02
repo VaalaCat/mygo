@@ -14,7 +14,7 @@ func TestMigrateUI(t *testing.T) {
 	dir := t.TempDir()
 	const old = `package main
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 func view(c *ui.Context) {
 	ui.Column(c).Padding(16).Gap(8).Children(func() {
@@ -85,7 +85,7 @@ func quit() {}
 		"func view() {",
 		"ui.Column().Style(s.Padding(16), s.Gap(8)).Children(func() {",
 		`ui.Button("Quit").OnClick(func() {`,
-		`"github.com/egoist/mygo/style"`,
+		`"github.com/VaalaCat/mygo/style"`,
 	} {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("missing %s in:\n%s", want, got)
@@ -107,7 +107,7 @@ func TestMigrateUIImportedComponent(t *testing.T) {
 	dir := testModule(t, map[string]string{
 		"internal/components/text.go": `package widgets
 
-import native "github.com/egoist/mygo/ui"
+import native "github.com/VaalaCat/mygo/ui"
 
 func Muted(c *native.Context, text string) native.Element { return native.Text(c, text) }
 type Report struct{}
@@ -126,7 +126,7 @@ func (Report) FontSize(int) Report { return Report{} }
 import (
 	w "example.com/app/internal/components"
 	"example.com/app/internal/report"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func pane(c *ui.Context) {
@@ -143,7 +143,7 @@ func other(w interface{ Muted(string) report.Report }) {
 
 import (
 	"example.com/app/internal/components"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func status(c *ui.Context) {

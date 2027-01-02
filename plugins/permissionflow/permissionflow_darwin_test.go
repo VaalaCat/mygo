@@ -11,8 +11,8 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/i18n"
-	testwait "github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/i18n"
+	testwait "github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestAccessibilityTitle(t *testing.T) {

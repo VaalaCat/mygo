@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/uihook"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/uihook"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func TestRanking(t *testing.T) {

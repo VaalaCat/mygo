@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestTesterMenuDrawnPopoverButton: Menu, ChooseMenuItem and CloseMenu

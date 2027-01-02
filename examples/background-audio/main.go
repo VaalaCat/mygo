@@ -6,10 +6,10 @@ import (
 	"log"
 	"math"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/plugins/backgroundaudio"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/plugins/backgroundaudio"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 //go:embed cover.png

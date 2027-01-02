@@ -5,8 +5,8 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/linux"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/linux"
 )
 
 // The colors of a scheme the user's gtk.css defines for the desktop's

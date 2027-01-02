@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // TestPickDeviceFollowsVulkanOrder checks that the renderer draws on the

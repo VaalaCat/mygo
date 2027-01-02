@@ -11,7 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/audio/mp4"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 // On Linux, raw AAC-LC packets are decoded through GStreamer (avdec_aac or

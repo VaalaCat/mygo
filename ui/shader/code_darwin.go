@@ -1,11 +1,11 @@
 package shader
 
 import (
-	"github.com/egoist/mygo/internal/gpu/metal"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/internal/shaderir/msl"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir/msl"
 )
 
 // code gives fx p's code for the Metal renderer, and returns where the

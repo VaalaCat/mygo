@@ -15,7 +15,7 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // On macOS, an AVAssetWriter writes the video: VideoToolbox encodes H.264

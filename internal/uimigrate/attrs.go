@@ -107,25 +107,20 @@ type attrMig struct {
 	renames map[int]string
 }
 
-const (
-	uiImport    = "github.com/egoist/mygo/ui"
-	styleImport = "github.com/egoist/mygo/style"
-)
-
 func newAttrMig(fs *token.FileSet, src []byte, f *ast.File) *attrMig {
 	m := &attrMig{fs: fs, src: src, f: f, vars: map[string]bool{}, notStyles: map[string]bool{}, resultLits: map[*ast.FuncType]bool{}}
-	m.inUI = f.Name.Name == "ui" && importName(f, uiImport) == ""
+	m.inUI = f.Name.Name == "ui" && importName(f, uiPath) == ""
 	m.test = strings.HasSuffix(fs.File(f.Pos()).Name(), "_test.go")
 	if !m.inUI {
-		m.ui = importName(f, uiImport)
+		m.ui = importName(f, uiPath)
 		if m.ui == "" || m.ui == "_" || m.ui == "." {
-			if importName(f, styleImport) == "" {
+			if importName(f, stylePath) == "" {
 				return nil
 			}
 			m.ui = "\x00" // no package ui, but style's renamed types
 		}
 	}
-	m.s = importName(f, styleImport)
+	m.s = importName(f, stylePath)
 	if m.s == "" {
 		m.s = "s"
 		// Package ui names it style, as its own files do, and a test of
@@ -1286,14 +1281,15 @@ func (m *attrMig) fixImports(filename string, src []byte) ([]byte, error) {
 		text    string
 	}
 	var edits []edit
+	uiPath, stylePath := importPath(f, uiPath), importPath(f, stylePath)
 	var uiSpec *ast.ImportSpec
 	for _, im := range f.Imports {
-		if p, _ := strconv.Unquote(im.Path.Value); p == uiImport {
+		if p, _ := strconv.Unquote(im.Path.Value); p == uiPath {
 			uiSpec = im
 		}
 	}
-	add := m.addS && uses(full, m.s) && importName(f, styleImport) == ""
-	line := strconv.Quote(styleImport)
+	add := m.addS && uses(full, m.s) && importName(f, stylePath) == ""
+	line := strconv.Quote(stylePath)
 	if m.s != "style" {
 		line = m.s + " " + line
 	}
@@ -1498,10 +1494,10 @@ func gofmtBlock(block, prefix, suffix string) string {
 // and style as apps import them, ui and s, without importing them.
 func newAttrMigBlock(fs *token.FileSet, src []byte, f *ast.File) *attrMig {
 	m := &attrMig{fs: fs, src: src, f: f, vars: map[string]bool{}, notStyles: map[string]bool{}, resultLits: map[*ast.FuncType]bool{}, ui: "ui", s: "s"}
-	if n := importName(f, uiImport); n != "" {
+	if n := importName(f, uiPath); n != "" {
 		m.ui = n
 	}
-	if n := importName(f, styleImport); n != "" {
+	if n := importName(f, stylePath); n != "" {
 		m.s = n
 	}
 	m.collect()

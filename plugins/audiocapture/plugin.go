@@ -16,7 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 )

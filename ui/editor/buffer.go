@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/egoist/mygo/internal/diff"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/diff"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/rope"
 )
 
 // Buffer is the text an editor edits, with its undo history and its

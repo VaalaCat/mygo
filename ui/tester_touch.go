@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // FingerDown puts a finger on a touch screen at p; FingerMove moves it and
 // FingerUp lifts it: a press that moves pans what scrolls under it, and

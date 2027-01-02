@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/internal/i18ngen"
+	"github.com/VaalaCat/mygo/internal/i18ngen"
 )
 
 // minCatalogSaving is how much smaller than its JSON files a zip of an

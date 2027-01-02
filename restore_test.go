@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/internal/appbackend"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/appbackend"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // What OnSaveState gives is written where the next launch finds it: under

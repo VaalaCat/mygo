@@ -17,11 +17,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/apptest"
-	"github.com/egoist/mygo/internal/wait"
-	_ "github.com/egoist/mygo/plugins/automation"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/apptest"
+	"github.com/VaalaCat/mygo/internal/wait"
+	_ "github.com/VaalaCat/mygo/plugins/automation"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func init() {

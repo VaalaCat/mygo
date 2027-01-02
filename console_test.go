@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/protocol"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/protocol"
 )
 
 // consoleConfig returns the configuration of the console script in src,

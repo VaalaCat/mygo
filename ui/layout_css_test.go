@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // The flexbox tests below lay out what Chrome lays out alike: the sizes

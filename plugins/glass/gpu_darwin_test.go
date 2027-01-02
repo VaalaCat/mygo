@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/gpu/metal"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestMetal checks that Metal draws the glass as the CPU does.

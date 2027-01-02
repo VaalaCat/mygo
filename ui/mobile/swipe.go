@@ -1,8 +1,8 @@
 package mobile
 
 import (
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // SwipeAction is a button a SwipeRow reveals.

@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // A percentage of a scroll view's child is of the scroll view's content

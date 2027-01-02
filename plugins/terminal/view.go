@@ -9,11 +9,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/plugins/terminal/internal/vt"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/plugins/terminal/internal/vt"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // View shows the terminal in a window of native UI, and takes its keyboard

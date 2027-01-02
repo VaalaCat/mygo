@@ -5,7 +5,7 @@ package mygo
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func TestWebViewAvailable(t *testing.T) {

@@ -3,7 +3,7 @@ package gpu
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Replaying ops. Most of a frame is the last one's: typing into a field

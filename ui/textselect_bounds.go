@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // SelectedTextBounds returns the bounding box of the visible selection of
 // a Selectable container or text, in window DIPs, or an empty Rect when

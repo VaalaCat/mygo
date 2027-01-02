@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // A Timeline plays several tweens along one playhead, so that motion that

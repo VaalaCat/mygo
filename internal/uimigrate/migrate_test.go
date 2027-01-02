@@ -144,7 +144,7 @@ func TestCounterBuilds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gomod := "module example.com/counter\n\nrequire github.com/egoist/mygo v0.0.0\n\nreplace github.com/egoist/mygo => " + repo + "\n"
+	gomod := "module example.com/counter\n\nrequire github.com/VaalaCat/mygo v0.0.0\n\nreplace github.com/VaalaCat/mygo => " + repo + "\n"
 	for line := range strings.SplitSeq(string(mod), "\n") {
 		if strings.HasPrefix(line, "go ") {
 			gomod += line + "\n"
@@ -157,7 +157,11 @@ func TestCounterBuilds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, data := range map[string][]byte{"go.mod": []byte(gomod), "go.sum": sum, "main.go": src} {
+	// Golden files target upstream; compile them against the local fork.
+	local := func(src []byte) []byte {
+		return []byte(strings.ReplaceAll(string(src), "github.com/egoist/mygo", "github.com/VaalaCat/mygo"))
+	}
+	for name, data := range map[string][]byte{"go.mod": []byte(gomod), "go.sum": sum, "main.go": local(src)} {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -172,7 +176,7 @@ func TestCounterBuilds(t *testing.T) {
 		if err := os.Mkdir(filepath.Join(dir, pkg), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, pkg, pkg+".go"), src, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, pkg, pkg+".go"), local(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -650,7 +654,7 @@ func TestFlowOverState(t *testing.T) {
 import (
 	"strings"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 const wide = true
@@ -717,7 +721,7 @@ func (a *app) view(c *ui.Context) {
 func TestMigrateFixes(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 func view(c *ui.Context, q *ui.Signal[string], img *ui.Bitmap, sh ui.TextShadow, ranges []ui.TextRange) {
 	t := c.Theme()
@@ -799,7 +803,7 @@ func view(c *ui.Context, q *ui.Signal[string], img *ui.Bitmap, sh ui.TextShadow,
 func TestMultilineTODO(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 func view(c *ui.Context) {
 	ui.Box(c).MarginStart(func() float32 { return 4 }())
@@ -888,7 +892,7 @@ func TestAttrHints(t *testing.T) {
 func TestMigrateRealWorldFixes(t *testing.T) {
 	src := []byte(`package p
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 type section struct {
 	body func(c *ui.Context)
@@ -1039,5 +1043,45 @@ func view(c *ui.Context) {
 	// Empty root with non-empty module falls back cleanly without error.
 	if _, err := ModuleFiles(sources, "", "example.com/app"); err != nil {
 		t.Fatalf("empty root: %v", err)
+	}
+}
+
+func TestMyGoImportRoots(t *testing.T) {
+	for _, root := range []string{"github.com/egoist/mygo", "github.com/VaalaCat/mygo"} {
+		t.Run(root, func(t *testing.T) {
+			src := `package app
+import x "` + root + `/ui"
+func view(c *x.Context) { x.Box(c).Padding(4) }
+`
+			got, err := File("view.go", []byte(src))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(got.Source), root+"/style") || !strings.Contains(string(got.Source), "x.Box().Style(") {
+				t.Fatalf("migration: %s", got.Source)
+			}
+			again, err := File("view.go", got.Source)
+			if err != nil || again.Changed {
+				t.Fatalf("second migration: %v %s", err, again.Source)
+			}
+		})
+	}
+}
+
+func TestStyleLiteralImportRoots(t *testing.T) {
+	for _, root := range []string{"github.com/egoist/mygo", "github.com/VaalaCat/mygo"} {
+		t.Run(root, func(t *testing.T) {
+			src := `package app
+import x "` + root + `/ui"
+var gap = x.Style{Gap: 8}
+`
+			got, err := File("view.go", []byte(src))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(got.Source), `"`+root+`/style"`) || strings.Contains(string(got.Source), `"`+root+`/ui"`) {
+				t.Fatalf("wrong style import: %s", got.Source)
+			}
+		})
 	}
 }

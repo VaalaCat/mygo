@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Shrinking a decoded picture a few rows at a time makes the same pixels as

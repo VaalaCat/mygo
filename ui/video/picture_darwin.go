@@ -10,8 +10,8 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // On Apple's systems, a decoder leaves each picture in a CVPixelBuffer,

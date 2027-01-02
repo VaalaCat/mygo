@@ -20,9 +20,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/plugins/controls/internal/systemcontrols"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/controls/internal/systemcontrols"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // What makes the system's controls, for tests to replace.

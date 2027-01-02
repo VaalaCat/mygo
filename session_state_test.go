@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func restored(fw *fake.Window) (state, url string) {

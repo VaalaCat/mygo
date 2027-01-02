@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // hoverControls is a view of controls that look at their hover as they

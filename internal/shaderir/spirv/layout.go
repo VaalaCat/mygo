@@ -3,7 +3,7 @@ package spirv
 import (
 	"fmt"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 // UniformLanes returns, for each lane of p's uniforms as package interp

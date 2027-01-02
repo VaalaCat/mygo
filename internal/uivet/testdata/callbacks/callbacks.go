@@ -4,11 +4,11 @@
 package callbacks
 
 import (
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/chart"
-	"github.com/egoist/mygo/ui/editor"
-	"github.com/egoist/mygo/ui/mobile"
-	"github.com/egoist/mygo/ui/richtext"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/chart"
+	"github.com/VaalaCat/mygo/ui/editor"
+	"github.com/VaalaCat/mygo/ui/mobile"
+	"github.com/VaalaCat/mygo/ui/richtext"
 )
 
 type person struct {

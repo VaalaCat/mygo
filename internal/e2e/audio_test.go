@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // A page muted before its web view is made (WebView2 makes it

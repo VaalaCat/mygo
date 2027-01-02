@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/transfer"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/markdown/parser"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/transfer"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/markdown/parser"
 )
 
 // rvView makes a View of src and returns its tester and its state.

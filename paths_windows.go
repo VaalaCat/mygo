@@ -2,7 +2,7 @@
 
 package mygo
 
-import win "github.com/egoist/mygo/internal/windows"
+import win "github.com/VaalaCat/mygo/internal/windows"
 
 // knownFolder returns where the user's folder name is, as the shell knows
 // it: moved or redirected (OneDrive's Known Folder Move) as it may be.

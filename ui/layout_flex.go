@@ -3,9 +3,9 @@ package ui
 import (
 	"math"
 
-	"github.com/egoist/mygo/internal/gridlayout"
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/gridlayout"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The flex layout is CSS flexbox with box-sizing: border-box, as MyGo

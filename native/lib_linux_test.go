@@ -5,7 +5,7 @@ package native
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/nativehost"
+	"github.com/VaalaCat/mygo/internal/nativehost"
 )
 
 // Swift takes the thread that loads it for the main actor's on Linux: its

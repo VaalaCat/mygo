@@ -11,7 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // gtk4-layer-shell makes panels surfaces of the wlr-layer-shell protocol

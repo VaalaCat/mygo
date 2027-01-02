@@ -5,7 +5,7 @@ package darwin
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // TestInterruptionLevel checks the UNNotificationInterruptionLevel each

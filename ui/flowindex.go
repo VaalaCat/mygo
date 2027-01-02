@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/style"
+import "github.com/VaalaCat/mygo/style"
 
 // flowIndexMin is the minimum number of children before a container or
 // group builds a monotonic spatial index for O(log N) hit-testing and

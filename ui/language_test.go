@@ -6,11 +6,11 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/i18nlink"
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // translatedApp has the Testers of the test follow the app's language as

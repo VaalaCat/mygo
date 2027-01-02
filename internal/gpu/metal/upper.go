@@ -5,8 +5,8 @@ package metal
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/gpu"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // overViews draws what a frame has over the views of the platform that show

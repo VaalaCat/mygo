@@ -8,7 +8,7 @@ import (
 	"image/png"
 	"math"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // SVGImage is a vector image that NewMenuIconSVG draws: a *ui.SVG, which

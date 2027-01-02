@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 func TestScaledImageMatchesSampled(t *testing.T) {

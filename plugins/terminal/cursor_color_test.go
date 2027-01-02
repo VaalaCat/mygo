@@ -3,7 +3,7 @@ package terminal
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A theme's see-through cursor stays see-through, as Ghostty's

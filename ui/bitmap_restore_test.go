@@ -9,7 +9,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // stripesView shows bm at its size and 8 times smaller, from a level.

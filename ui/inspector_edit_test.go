@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	sa "github.com/egoist/mygo/internal/styleattr"
-	"github.com/egoist/mygo/style"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // styledView is a box keyed "box" with a text inside, in a column that

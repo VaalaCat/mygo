@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 func TestAffineInstancesPreserveGeometryAndWideColors(t *testing.T) {

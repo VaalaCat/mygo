@@ -5,7 +5,7 @@ package d3d11
 import (
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // bgraView uploads opaque or premultiplied BGRA without a CPU swizzle.

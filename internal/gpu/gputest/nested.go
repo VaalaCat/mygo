@@ -3,7 +3,7 @@ package gputest
 import (
 	"fmt"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // NestedClipsCase is a scene of NestedClipsScene, named for what it holds.

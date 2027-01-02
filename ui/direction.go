@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/reactive"
+import "github.com/VaalaCat/mygo/internal/reactive"
 
 // Direction is the direction an interface reads in: left to right, or
 // right to left, as Arabic and Hebrew are, as Flutter's TextDirection,

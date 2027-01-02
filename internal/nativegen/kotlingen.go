@@ -22,6 +22,13 @@ func KotlinDir(m *Module) string {
 // is in too: its import path's host reversed, then its path, as
 // github.com/acme/go-battery gives com.github.acme.go_battery.
 func KotlinPackage(importPath string) string {
+	// These bundled modules keep the package of their checked-in Kotlin.
+	switch importPath {
+	case "github.com/VaalaCat/mygo/native/internal/roundtrip":
+		return "com.github.egoist.mygo.native_.internal.roundtrip"
+	case "github.com/VaalaCat/mygo/plugins/sqlite/internal/sqlitecore":
+		return "com.github.egoist.mygo.plugins.sqlite.internal.sqlitecore"
+	}
 	parts := strings.Split(importPath, "/")
 	var segs []string
 	if strings.Contains(parts[0], ".") {

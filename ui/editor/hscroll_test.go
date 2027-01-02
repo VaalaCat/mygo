@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // newScrollTest makes an editor of text in a window 600 by 400, with

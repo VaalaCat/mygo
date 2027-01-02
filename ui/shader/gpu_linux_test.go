@@ -5,9 +5,9 @@ package shader
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/gputest"
-	"github.com/egoist/mygo/internal/gpu/vulkan"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/gpu/gputest"
+	"github.com/VaalaCat/mygo/internal/gpu/vulkan"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // vulkanRender draws sc with Vulkan, skipping the test where there is no

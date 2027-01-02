@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 func touchEventsOf(events []platform.SurfaceEvent) []platform.SurfaceEvent {

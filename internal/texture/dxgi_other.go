@@ -2,7 +2,7 @@
 
 package texture
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // SharedTexture identifies a Windows Direct3D 11 shared BGRA8 texture.
 // On non-Windows platforms, Share returns nil and PresentDXGI is a no-op.

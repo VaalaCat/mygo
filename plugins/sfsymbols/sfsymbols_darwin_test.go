@@ -6,8 +6,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // TestImage checks that a symbol the app names draws, at the

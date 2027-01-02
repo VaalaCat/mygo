@@ -3,8 +3,8 @@ package editor
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/uihook"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/uihook"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // A split diff has one find bar, which counts and steps through the matches

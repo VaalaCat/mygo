@@ -2,7 +2,7 @@
 // they read a signal.
 package early
 
-import "github.com/egoist/mygo/ui"
+import "github.com/VaalaCat/mygo/ui"
 
 type player struct {
 	dragging bool

@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // Exercise the native launcher behind the fake desktop with this same

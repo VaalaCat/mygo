@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Uniforms take numbers of any of Go's kinds, alone, in slices and in

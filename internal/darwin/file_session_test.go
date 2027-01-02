@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // Only the subprocess helpers need AppKit/CFRunLoop on the process main thread.

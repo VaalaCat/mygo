@@ -1,7 +1,7 @@
 // Package mp3 decodes MP3 files for package audio, with
 // github.com/tphakala/go-mp3. Import it for its side effect:
 //
-//	import _ "github.com/egoist/mygo/audio/mp3"
+//	import _ "github.com/VaalaCat/mygo/audio/mp3"
 package mp3
 
 import (
@@ -10,7 +10,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/VaalaCat/mygo/audio"
 	gomp3 "github.com/tphakala/go-mp3/pcm"
 )
 

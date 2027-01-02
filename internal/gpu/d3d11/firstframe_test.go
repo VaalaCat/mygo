@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestFirstFrameWaitsForGPU checks that the first frame a renderer

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/scene"
-	sty "github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // An icon turned by its Pose paints turned.

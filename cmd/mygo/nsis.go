@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	fetch "github.com/egoist/mygo/internal/download"
-	"github.com/egoist/mygo/internal/nsis"
+	fetch "github.com/VaalaCat/mygo/internal/download"
+	"github.com/VaalaCat/mygo/internal/nsis"
 )
 
 // The Windows installer is built with NSIS: a per-user install in

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/rope"
 )
 
 func referenceTabColumn(s string, tab int) int {

@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // An element's ink is the area within which it and what is inside it

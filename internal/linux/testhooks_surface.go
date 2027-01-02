@@ -11,8 +11,8 @@ import (
 
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // Hooks for tests of native UI with input methods, file drops and

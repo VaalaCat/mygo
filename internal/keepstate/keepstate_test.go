@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/scene"
 	"golang.org/x/net/html"
 )
 
@@ -156,8 +156,8 @@ func TestCodeChanged(t *testing.T) {
 // running binary's main module is the framework's own (such as examples/*).
 func TestFrameworkPointers(t *testing.T) {
 	defer func(o string, a *[]string) { ownModule, appModulesOverride = o, a }(ownModule, appModulesOverride)
-	ownModule = "github.com/egoist/mygo"
-	mods := []string{"example.com/myapp", "github.com/egoist/mygo"}
+	ownModule = "github.com/VaalaCat/mygo"
+	mods := []string{"example.com/myapp", "github.com/VaalaCat/mygo"}
 	appModulesOverride = &mods
 	a := &inner{Name: "x"}
 	type holder struct {
@@ -175,8 +175,8 @@ func TestFrameworkPointers(t *testing.T) {
 
 func TestReadAppModules(t *testing.T) {
 	got := readAppModules()
-	if !slices.Contains(got, "github.com/egoist/mygo") {
-		t.Fatalf("readAppModules() = %q, want it to contain %q", got, "github.com/egoist/mygo")
+	if !slices.Contains(got, "github.com/VaalaCat/mygo") {
+		t.Fatalf("readAppModules() = %q, want it to contain %q", got, "github.com/VaalaCat/mygo")
 	}
 }
 
@@ -278,7 +278,7 @@ func TestInModule(t *testing.T) {
 // modules' and the standard library's types stay as the program made them.
 func TestAppModulePointers(t *testing.T) {
 	defer func(a *[]string) { appModulesOverride = a }(appModulesOverride)
-	mods := []string{"github.com/egoist/mygo"}
+	mods := []string{"github.com/VaalaCat/mygo"}
 	appModulesOverride = &mods
 
 	type state struct {
@@ -354,8 +354,8 @@ func TestAppModulePointers(t *testing.T) {
 // pointers and standard-library pointers stay untouched.
 func TestLocalModulePointers(t *testing.T) {
 	defer func(o string, a *[]string) { ownModule, appModulesOverride = o, a }(ownModule, appModulesOverride)
-	ownModule = "github.com/egoist/mygo"
-	mods := []string{"example.com/app/client", "golang.org/x/net", "github.com/egoist/mygo"}
+	ownModule = "github.com/VaalaCat/mygo"
+	mods := []string{"example.com/app/client", "golang.org/x/net", "github.com/VaalaCat/mygo"}
 	appModulesOverride = &mods
 
 	type state struct {
@@ -599,7 +599,7 @@ func TestTooLarge(t *testing.T) {
 // nil.
 func TestSignals(t *testing.T) {
 	defer func(m string) { ownModule = m }(ownModule)
-	ownModule = "github.com/egoist/mygo"
+	ownModule = "github.com/VaalaCat/mygo"
 	type state struct {
 		tab   *reactive.Signal[int]
 		rows  *reactive.Signal[[]string]
@@ -774,7 +774,7 @@ func (c *marshalOnlyCodec) MarshalJSON() ([]byte, error) {
 // them, keeping unserialized configuration.
 func TestFrameworkJSON(t *testing.T) {
 	defer func(m string) { ownModule = m }(ownModule)
-	ownModule = "github.com/egoist/mygo"
+	ownModule = "github.com/VaalaCat/mygo"
 
 	type state struct {
 		nav   *jsonCodec

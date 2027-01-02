@@ -12,7 +12,7 @@ import (
 	"testing"
 
 	"github.com/ebitengine/purego"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // inNative reports whether a goroutine is in a native call that method,

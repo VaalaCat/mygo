@@ -32,12 +32,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/plugins/game"
-	"github.com/egoist/mygo/plugins/game/gamepad"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/plugins/game"
+	"github.com/VaalaCat/mygo/plugins/game/gamepad"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // stepTime is the world's fixed step, as game.View runs it.

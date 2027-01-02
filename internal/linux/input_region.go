@@ -2,7 +2,7 @@
 
 package linux
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // An input region (SetInputRegion) lets the pointer through a window but
 // where its rectangles are, as a desktop pet's window lets clicks through

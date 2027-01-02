@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/l10n"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func TestHistoryMultipleListIndents(t *testing.T) {

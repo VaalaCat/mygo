@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // highMaster moves p's master to a descriptor past FD_SETSIZE (1024), as an

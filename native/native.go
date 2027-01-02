@@ -25,8 +25,8 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/nativehost"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/nativehost"
 )
 
 // ErrClosed is returned by the methods of an object that was closed.

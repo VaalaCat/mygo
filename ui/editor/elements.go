@@ -1,9 +1,9 @@
 package editor
 
 import (
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // elemKey names an element of the app's in the text: a block by its Key,

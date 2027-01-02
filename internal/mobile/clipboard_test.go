@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 // TestClipboardFormatsDoNotRead: listing the formats asks what there is,

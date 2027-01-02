@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/egoist/mygo/netproxy"
+	"github.com/VaalaCat/mygo/netproxy"
 )
 
 var (

@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/egoist/mygo/internal/download"
+	"github.com/VaalaCat/mygo/internal/download"
 )
 
 // Release is the NSIS that mygo build downloads: the official zip,
@@ -30,7 +30,7 @@ var Release = struct {
 	Version: "3.13",
 	SHA256:  "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8",
 	URLs: []string{
-		"https://github.com/egoist/mygo/releases/download/nsis-3.13/nsis-3.13.zip",
+		"https://github.com/VaalaCat/mygo/releases/download/nsis-3.13/nsis-3.13.zip",
 		"https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip",
 	},
 }

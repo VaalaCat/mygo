@@ -1,8 +1,8 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // linkStyle is the look of a Link.

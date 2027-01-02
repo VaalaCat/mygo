@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // RichText paints spans as a RichText shows them, with its top-left

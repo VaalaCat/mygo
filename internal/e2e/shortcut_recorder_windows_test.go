@@ -5,9 +5,9 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
-	win "github.com/egoist/mygo/internal/windows"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	win "github.com/VaalaCat/mygo/internal/windows"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Alt+F4 recorded as a shortcut does not ask the window to close, and does

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/gpu"
+	"github.com/VaalaCat/mygo/internal/gpu"
 )
 
 // The pipelines of the classes of batches (gpu.Class) are the fragment

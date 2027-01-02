@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 func launchExecutable(_ string, _ platform.LaunchOptions, done func(error)) {
 	done(platform.ErrUnsupported)

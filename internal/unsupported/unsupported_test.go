@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // The backend of a platform that MyGo doesn't draw on says so, and answers the

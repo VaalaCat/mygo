@@ -4,8 +4,8 @@ import (
 	"image"
 	"math"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // A run of a RichText with a Blur (Element.Blur) paints its words apart

@@ -5,7 +5,7 @@ package systemcontrols
 import (
 	"time"
 
-	"github.com/egoist/mygo/native"
+	"github.com/VaalaCat/mygo/native"
 )
 
 // Look is how a button is drawn.

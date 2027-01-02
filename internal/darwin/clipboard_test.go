@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/ebitengine/purego/objc"
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 func TestClipboardNativeAliasesAndFileList(t *testing.T) {

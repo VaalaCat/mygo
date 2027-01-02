@@ -5,8 +5,8 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // TestScrollingMaskedClipReusesMask verifies that a masked clip stack moving

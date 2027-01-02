@@ -4,10 +4,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/rope"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // blinkInterval is how long the caret shows, and then hides, as it

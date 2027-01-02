@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/uihook"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/uihook"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 func taskNode(t *testing.T, tt *ui.Tester, name string) (platform.AccessNode, platform.AccessNode) {

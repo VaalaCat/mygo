@@ -6,13 +6,13 @@
 // imports it for the app's languages; an app without catalogs imports it
 // itself:
 //
-//	import _ "github.com/egoist/mygo/locales/pt-PT"
+//	import _ "github.com/VaalaCat/mygo/locales/pt-PT"
 package ptpt
 
 import (
 	"embed"
 
-	"github.com/egoist/mygo/internal/l10n"
+	"github.com/VaalaCat/mygo/internal/l10n"
 )
 
 //go:embed pt-PT.json

@@ -9,7 +9,7 @@ package imagepicker
 import (
 	"context"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 const pluginID = "imagepicker"

@@ -1,6 +1,6 @@
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // windowMenus gives a shortcut recorder of a window's content the
 // window's menus (surface.MenuShortcuts), whose items' shortcuts it

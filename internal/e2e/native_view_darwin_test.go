@@ -9,12 +9,12 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/darwin"
-	"github.com/egoist/mygo/internal/wait"
-	_ "github.com/egoist/mygo/native" // has the windows host views
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/darwin"
+	"github.com/VaalaCat/mygo/internal/wait"
+	_ "github.com/VaalaCat/mygo/native" // has the windows host views
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // nsView is a view of AppKit, as a native module gives ui.NativeView one.

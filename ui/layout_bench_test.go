@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // layoutOnly forces a full relayout from root at (w, h) without painting.

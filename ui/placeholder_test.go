@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // placeholderTest is the view of the placeholder color tests: a target

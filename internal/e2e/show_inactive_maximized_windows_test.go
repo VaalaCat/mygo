@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/egoist/mygo"
-	win "github.com/egoist/mygo/internal/windows"
+	"github.com/VaalaCat/mygo"
+	win "github.com/VaalaCat/mygo/internal/windows"
 )
 
 // An app started from the one in front, which Windows lets take the

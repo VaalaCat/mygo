@@ -12,7 +12,7 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // stripedImage returns a w×h image of vertical stripes, black and white,

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/rope"
 )
 
 // diffPrepared is what the blocks and hidden lines were made of.

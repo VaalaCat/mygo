@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/egoist/mygo/audio"
+	"github.com/VaalaCat/mygo/audio"
 )
 
 // Register registers an Ogg format whose first packet starts with magic.

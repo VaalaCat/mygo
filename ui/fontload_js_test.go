@@ -8,10 +8,10 @@ import (
 
 	"golang.org/x/image/font/gofont/goregular"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // fakeFonts is a page whose text is 10 DIPs a character, or 20 in the

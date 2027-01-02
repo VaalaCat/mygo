@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/darwin"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/darwin"
 )
 
 // orderedIn reports whether AppKit has w ordered in.

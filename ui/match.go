@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Shared elements (Transition.Match): an element with a Match appearing

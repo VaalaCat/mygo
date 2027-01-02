@@ -1,4 +1,4 @@
-module github.com/egoist/mygo
+module github.com/VaalaCat/mygo
 
 go 1.27.3
 

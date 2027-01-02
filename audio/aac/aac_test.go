@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/egoist/mygo/audio/aac"
-	_ "github.com/egoist/mygo/audio/flac"
-	"github.com/egoist/mygo/audio/internal/audiotest"
-	"github.com/egoist/mygo/audio/mp4"
+	_ "github.com/VaalaCat/mygo/audio/aac"
+	_ "github.com/VaalaCat/mygo/audio/flac"
+	"github.com/VaalaCat/mygo/audio/internal/audiotest"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 // The source the files were encoded from.

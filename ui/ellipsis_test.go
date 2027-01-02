@@ -5,7 +5,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // A text cut with an ellipsis that is given no room, or almost none,

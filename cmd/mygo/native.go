@@ -20,8 +20,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	"github.com/VaalaCat/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativelib"
 )
 
 // Native modules (docs/native-modules.md): Go packages whose interfaces

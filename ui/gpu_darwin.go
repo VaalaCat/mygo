@@ -5,8 +5,8 @@ package ui
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/gpu/metal"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 func newGPURenderer(n platform.SurfaceNative) (gpuRenderer, error) {

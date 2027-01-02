@@ -4,9 +4,9 @@ import (
 	"math"
 	"slices"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/style"
 )
 
 const (
@@ -23,7 +23,7 @@ const (
 // that row alone. It holds the rows chosen of a list whose user chooses
 // several (SelectMany), and the items open in a tree (Expanded).
 //
-// Its methods (go doc github.com/egoist/mygo/internal/reactive.Set tells more):
+// Its methods (go doc github.com/VaalaCat/mygo/internal/reactive.Set tells more):
 //
 //	Has(k K) bool           whether k is in it, following that answer alone
 //	Keys() []K              its keys, in no order, following the whole set

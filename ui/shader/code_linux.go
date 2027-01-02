@@ -6,11 +6,11 @@ import (
 	"bytes"
 	"log"
 
-	"github.com/egoist/mygo/internal/gpu/vulkan"
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/internal/shader"
-	"github.com/egoist/mygo/internal/shaderir"
-	"github.com/egoist/mygo/internal/shaderir/spirv"
+	"github.com/VaalaCat/mygo/internal/gpu/vulkan"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/shader"
+	"github.com/VaalaCat/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir/spirv"
 )
 
 // code gives fx p's code for the Vulkan renderer, as an effect's: the

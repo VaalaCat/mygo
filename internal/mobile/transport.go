@@ -3,7 +3,7 @@ package mobile
 import (
 	"sync"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
 )
 
 // A host is the native side of the app: the Swift host on iOS, the Kotlin

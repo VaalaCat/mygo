@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/diff"
+	"github.com/VaalaCat/mygo/internal/diff"
 )
 
 // Preserve the exact selection semantics, including deletion hunks that

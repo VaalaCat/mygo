@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11"
+	"github.com/VaalaCat/mygo/internal/gpu/d3d11"
 )
 
 func TestD3DScaledTextGrowsWithScale(t *testing.T) {

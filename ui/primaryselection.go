@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // primarySelectionSurface is implemented by surfaces with a system PRIMARY
 // selection independent of the ordinary clipboard.

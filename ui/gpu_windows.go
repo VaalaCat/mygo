@@ -3,8 +3,8 @@ package ui
 import (
 	"errors"
 
-	"github.com/egoist/mygo/internal/gpu/d3d11"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/gpu/d3d11"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 func init() {

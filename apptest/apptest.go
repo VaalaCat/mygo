@@ -35,8 +35,8 @@
 //	package main
 //
 //	import (
-//		"github.com/egoist/mygo/apptest"
-//		_ "github.com/egoist/mygo/plugins/automation"
+//		"github.com/VaalaCat/mygo/apptest"
+//		_ "github.com/VaalaCat/mygo/plugins/automation"
 //	)
 //
 //	func init() {
@@ -55,10 +55,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/appbackend"
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/appbackend"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 var (

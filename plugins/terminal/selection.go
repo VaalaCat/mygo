@@ -3,7 +3,7 @@ package terminal
 import (
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Selection is a snapshot of the terminal selection, not a clipboard item.

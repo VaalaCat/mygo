@@ -4,8 +4,8 @@ import (
 	"slices"
 	"unicode"
 
-	"github.com/egoist/mygo/internal/text"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/text"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TextHighlight marks what its terms match in the texts an element shows,

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/egoist/mygo/ui/markdown/internal/tablehook"
+	"github.com/VaalaCat/mygo/ui/markdown/internal/tablehook"
 )
 
 // Extensions are the syntax a Document reads beyond CommonMark.

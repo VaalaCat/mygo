@@ -3,7 +3,7 @@ package ui
 import (
 	"sync"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/text"
 )
 
 // openHosts are the windows of package ui open, from AttachContent until

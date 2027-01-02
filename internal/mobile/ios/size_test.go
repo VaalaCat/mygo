@@ -5,7 +5,7 @@ package ios
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativegen"
 )
 
 // TestNaturalSize verifies the size views of native modules take by

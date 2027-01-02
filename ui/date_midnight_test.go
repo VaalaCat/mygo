@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
+	"github.com/VaalaCat/mygo/i18n"
 )
 
 // santiago returns the zone whose clocks go from 0:00 to 1:00 on

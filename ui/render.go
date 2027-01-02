@@ -4,8 +4,8 @@ import (
 	"image"
 	"time"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Render draws a frame of view in a window of width×height DIPs at scale

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/egoist/mygo/internal/i18nlink"
+	"github.com/VaalaCat/mygo/internal/i18nlink"
 
 	"golang.org/x/text/language"
 )

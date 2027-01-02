@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func report7501(body string) string { return "\x1b]7501;" + body + "\a" }

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	_ "github.com/egoist/mygo/audio/flac"
-	"github.com/egoist/mygo/audio/internal/audiotest"
-	"github.com/egoist/mygo/audio/mp4"
+	_ "github.com/VaalaCat/mygo/audio/flac"
+	"github.com/VaalaCat/mygo/audio/internal/audiotest"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 // A fragment's header that fails to read is the decoder's error, not the

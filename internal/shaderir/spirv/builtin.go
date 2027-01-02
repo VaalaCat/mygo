@@ -3,7 +3,7 @@ package spirv
 import (
 	"go/constant"
 
-	"github.com/egoist/mygo/internal/shaderir"
+	"github.com/VaalaCat/mygo/internal/shaderir"
 )
 
 var constant31 = constant.MakeInt64(31)

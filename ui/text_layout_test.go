@@ -3,8 +3,8 @@ package ui_test
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // TestTextLayoutAlias checks that callers outside package ui can name the

@@ -5,7 +5,7 @@ package main
 import (
 	"os"
 
-	"github.com/egoist/mygo/internal/gpu/metal"
+	"github.com/VaalaCat/mygo/internal/gpu/metal"
 )
 
 // compile compiles the shader file within the Metal renderer's head and

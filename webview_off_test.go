@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/egoist/mygo/protocol"
+	"github.com/VaalaCat/mygo/protocol"
 )
 
 // Built with mygo_nowebview, the backends make no page, so nothing serves

@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/egoist/mygo/internal/l10n"
+import "github.com/VaalaCat/mygo/internal/l10n"
 
 // EditItems adds the editing commands of the text the menu opened on, as
 // its own menu has them: the platform's text fields' for a text input

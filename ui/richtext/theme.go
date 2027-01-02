@@ -1,7 +1,7 @@
 package richtext
 
 import (
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // Theme is how the editor's text looks: its colors, the font of code, the

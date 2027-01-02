@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/native/internal/roundtrip"
-	"github.com/egoist/mygo/native/internal/roundtrip/check"
+	"github.com/VaalaCat/mygo/native/internal/roundtrip"
+	"github.com/VaalaCat/mygo/native/internal/roundtrip/check"
 )
 
 func echo(t testing.TB) roundtrip.Echo { return check.Echo(t) }

@@ -3,7 +3,7 @@ package terminal
 import (
 	"testing"
 
-	"github.com/egoist/mygo/plugins/terminal/internal/vt"
+	"github.com/VaalaCat/mygo/plugins/terminal/internal/vt"
 )
 
 func TestWin32InputMode(t *testing.T) {

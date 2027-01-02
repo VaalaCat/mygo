@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/darwin"
+import "github.com/VaalaCat/mygo/internal/darwin"
 
 // peerUID returns the user of the process at the other end of the Unix
 // socket fd.

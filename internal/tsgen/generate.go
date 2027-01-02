@@ -72,7 +72,7 @@ type generator struct {
 // imports that type instead of declaring one, which their JSON methods
 // would leave unknown.
 var runtimeTypes = map[string]string{
-	"github.com/egoist/mygo.ThemePreferences": "ThemePreferences",
+	"github.com/VaalaCat/mygo.ThemePreferences": "ThemePreferences",
 }
 
 // runtimeSentinel reserves imported and built-in type names in

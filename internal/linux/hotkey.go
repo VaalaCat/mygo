@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/egoist/mygo/internal/accelerator"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/accelerator"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // On X11, global shortcuts grab their keys on the root window, and the key

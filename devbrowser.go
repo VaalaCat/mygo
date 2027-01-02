@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/egoist/mygo/internal/bridge"
-	"github.com/egoist/mygo/internal/schemeserve"
+	"github.com/VaalaCat/mygo/internal/bridge"
+	"github.com/VaalaCat/mygo/internal/schemeserve"
 )
 
 // While `mygo dev` runs the app, the app also serves its frontend to

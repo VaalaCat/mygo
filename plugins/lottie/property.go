@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 type point struct{ X, Y float32 }

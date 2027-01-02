@@ -1,8 +1,8 @@
 package main
 
 import (
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // icon is a Lucide-style icon of 24×24 strokes in the text's color.

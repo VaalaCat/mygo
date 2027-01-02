@@ -5,7 +5,7 @@ package aac
 import (
 	"encoding/binary"
 
-	"github.com/egoist/mygo/audio/mp4"
+	"github.com/VaalaCat/mygo/audio/mp4"
 	aacpcm "github.com/tphakala/go-aac/pcm"
 )
 

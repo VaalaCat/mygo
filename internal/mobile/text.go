@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/mobile/wire"
+	"github.com/VaalaCat/mygo/internal/mobile/wire"
 )
 
 // The text of native UI on Android, which the host's Paint measures and

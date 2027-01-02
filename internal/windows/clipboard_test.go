@@ -13,7 +13,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/egoist/mygo/transfer"
+	"github.com/VaalaCat/mygo/transfer"
 )
 
 func TestClipboardDIBRejectsInvalidGeometry(t *testing.T) {

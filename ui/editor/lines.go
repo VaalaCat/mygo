@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/egoist/mygo/internal/rope"
+	"github.com/VaalaCat/mygo/internal/rope"
 )
 
 // lineSpanOf returns the lines a selection covers: a selection ending at

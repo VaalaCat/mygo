@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	st "github.com/egoist/mygo/style"
+	st "github.com/VaalaCat/mygo/style"
 )
 
 // A right click that opens a menu and rebuilds what is under the pointer shows no tip, while

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/internal/squashfs/squashfstest"
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/VaalaCat/mygo/internal/squashfs/squashfstest"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update/pq"
 )
 
 // The AppImage is the runtime followed by an image of the app's directory

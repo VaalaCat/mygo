@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // controls is NowPlaying on phones: the native code shows the info and sends

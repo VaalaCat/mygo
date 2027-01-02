@@ -1,8 +1,8 @@
 package mobile
 
 import (
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // PageView shows one of count pages at a time, page, which a finger swipes

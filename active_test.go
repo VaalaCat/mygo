@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/fake"
-	"github.com/egoist/mygo/internal/surface"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/fake"
+	"github.com/VaalaCat/mygo/internal/surface"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // activeContent is a Content that records what its window tells of its

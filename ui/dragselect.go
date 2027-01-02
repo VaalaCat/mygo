@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // dragSel is a drag over a list's rows choosing them (DragSelect): from

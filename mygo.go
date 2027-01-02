@@ -2,7 +2,7 @@
 // without cgo. Each window shows a web page, in the system webview
 // (WKWebView on macOS, WebKitGTK on Linux, WebView2 on Windows), or native
 // UI that MyGo draws itself, written in Go with package
-// [github.com/egoist/mygo/ui]; one app can have windows of both kinds.
+// [github.com/VaalaCat/mygo/ui]; one app can have windows of both kinds.
 //
 // A window with a web page shows the app's frontend, which calls the Go
 // services the app binds through a TypeScript client that `mygo generate`
@@ -62,8 +62,8 @@ package mygo
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/internal/appbackend"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/appbackend"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // Version is the MyGo version.

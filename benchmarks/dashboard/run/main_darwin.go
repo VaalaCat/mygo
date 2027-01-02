@@ -581,7 +581,7 @@ func versions(root string) map[string]string {
 		"rustc": output(root, "rustc", "--version"),
 	}
 	if b, err := os.ReadFile(filepath.Join(dir, "mygo-old", "go.mod")); err == nil {
-		if m := regexp.MustCompile(`github.com/egoist/mygo v[^ ]+-([0-9a-f]{12})`).FindSubmatch(b); m != nil {
+		if m := regexp.MustCompile(`github.com/VaalaCat/mygo v[^ ]+-([0-9a-f]{12})`).FindSubmatch(b); m != nil {
 			v["mygo-old"] = output(root, "git", "rev-parse", string(m[1]))
 			if v["mygo-old"] == "" {
 				v["mygo-old"] = string(m[1])

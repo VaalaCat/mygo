@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 func patchGutterInkUnderBar(layout DiffLayout, hunks []PatchHunk) (n int) {

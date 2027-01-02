@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
-	"github.com/egoist/mygo/protocol"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/protocol"
 )
 
 const contextMenuPage = `<!doctype html><body style="margin:0;font:16px sans-serif">

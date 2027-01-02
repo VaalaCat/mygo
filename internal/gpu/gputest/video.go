@@ -1,6 +1,6 @@
 package gputest
 
-import "github.com/egoist/mygo/internal/scene"
+import "github.com/VaalaCat/mygo/internal/scene"
 
 // NV12Frame returns a w×h frame of video in NV12 with the matrix m, its
 // planes in memory with rows padded past their width, as decoders pad

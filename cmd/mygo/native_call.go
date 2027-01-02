@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativegen"
 )
 
 // runNativeCall makes the implementation of an entry point and calls one
@@ -142,7 +142,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/egoist/mygo/native"
+	"github.com/VaalaCat/mygo/native"
 	m %q
 )
 

@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/l10n"
-	_ "github.com/egoist/mygo/locales/ja"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/internal/l10n"
+	_ "github.com/VaalaCat/mygo/locales/ja"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // TestActionSheetMessage checks that ActionSheet displays ActionSheetOptions.Message

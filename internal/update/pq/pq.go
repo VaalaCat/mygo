@@ -20,7 +20,7 @@ import (
 	"strings"
 
 	"github.com/cloudflare/circl/sign/slhdsa"
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 // signatureContext is the context string of FIPS 204 and 205 that every

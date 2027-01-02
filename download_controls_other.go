@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/platform"
+import "github.com/VaalaCat/mygo/internal/platform"
 
 // linkDownloadControls returns no download controls: browsers and phones
 // have none (ErrUnsupported).

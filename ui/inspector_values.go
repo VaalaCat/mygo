@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/internal/gamut"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/gamut"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // The values of a Style's fields as the inspector writes them, in Go, and

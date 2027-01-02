@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 var (

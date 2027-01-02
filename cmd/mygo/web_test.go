@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestWebPage(t *testing.T) {
@@ -253,7 +253,7 @@ func TestBuildWeb(t *testing.T) {
 	}
 	checkout, _ := filepath.Abs(filepath.Join("..", ".."))
 	sum, _ := os.ReadFile(filepath.Join(checkout, "go.sum"))
-	gomod := "module web-demo\n\ngo " + goVersion() + "\n\nrequire github.com/egoist/mygo v0.0.0\n\nreplace github.com/egoist/mygo => " + checkout + "\n"
+	gomod := "module web-demo\n\ngo " + goVersion() + "\n\nrequire github.com/VaalaCat/mygo v0.0.0\n\nreplace github.com/VaalaCat/mygo => " + checkout + "\n"
 	if os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o644) != nil || os.WriteFile(filepath.Join(dir, "go.sum"), sum, 0o644) != nil {
 		t.Fatal("cannot write the module")
 	}
@@ -343,12 +343,12 @@ func TestWebLDFlags(t *testing.T) {
 		},
 	}
 	prod := webLDFlags(c, false)
-	wantProd := `-s -w -X "github.com/egoist/mygo.packageName=Bob's Web App"` +
-		` -X github.com/egoist/mygo.packageVersion=2.3.4` +
-		` -X github.com/egoist/mygo.packageIdentifier=com.example.webmeta` +
-		` -X github.com/egoist/mygo.packageURLSchemes=webmeta` +
-		` -X github.com/egoist/mygo.packageFileExtensions=txt` +
-		` -X github.com/egoist/mygo.production=1`
+	wantProd := `-s -w -X "github.com/VaalaCat/mygo.packageName=Bob's Web App"` +
+		` -X github.com/VaalaCat/mygo.packageVersion=2.3.4` +
+		` -X github.com/VaalaCat/mygo.packageIdentifier=com.example.webmeta` +
+		` -X github.com/VaalaCat/mygo.packageURLSchemes=webmeta` +
+		` -X github.com/VaalaCat/mygo.packageFileExtensions=txt` +
+		` -X github.com/VaalaCat/mygo.production=1`
 	if prod != wantProd {
 		t.Errorf("webLDFlags(false) =\n%s\nwant\n%s", prod, wantProd)
 	}
@@ -359,9 +359,9 @@ func TestWebLDFlags(t *testing.T) {
 	if !strings.Contains(dev, `packageName=Bob's Web App`) || !strings.Contains(dev, "packageVersion=2.3.4") {
 		t.Errorf("webLDFlags(true) lacks package metadata: %s", dev)
 	}
-	t.Setenv("MYGO_LDFLAGS", "-X github.com/egoist/mygo.packageVersion=override")
+	t.Setenv("MYGO_LDFLAGS", "-X github.com/VaalaCat/mygo.packageVersion=override")
 	withExtra := webLDFlags(c, false)
-	if !strings.HasSuffix(withExtra, " -X github.com/egoist/mygo.packageVersion=override") {
+	if !strings.HasSuffix(withExtra, " -X github.com/VaalaCat/mygo.packageVersion=override") {
 		t.Errorf("MYGO_LDFLAGS did not come last: %s", withExtra)
 	}
 }
@@ -385,7 +385,7 @@ func TestBuildWebPackageMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeFiles(t, dir, map[string]string{
-		"go.mod": "module web-meta-probe\n\n" + goDirective(t) + "\n\nrequire github.com/egoist/mygo v0.0.0\n\nreplace github.com/egoist/mygo => " + filepath.ToSlash(checkout) + "\n",
+		"go.mod": "module web-meta-probe\n\n" + goDirective(t) + "\n\nrequire github.com/VaalaCat/mygo v0.0.0\n\nreplace github.com/VaalaCat/mygo => " + filepath.ToSlash(checkout) + "\n",
 		"go.sum": string(sum),
 		"mygo.json": `{
 			"name": "Bob's Web App",
@@ -398,7 +398,7 @@ func TestBuildWebPackageMetadata(t *testing.T) {
 import (
 	"fmt"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 func main() {

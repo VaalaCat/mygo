@@ -1,6 +1,6 @@
 package editor
 
-import "github.com/egoist/mygo/internal/diff"
+import "github.com/VaalaCat/mygo/internal/diff"
 
 // gitDiff marks an editor's changes against its DiffBase in the
 // gutter, as Zed marks a file's changes against Git: a bar for lines

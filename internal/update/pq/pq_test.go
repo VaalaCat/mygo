@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/cloudflare/circl/sign/slhdsa"
-	"github.com/egoist/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update"
 )
 
 // Each algorithm signs a file's statement and verifies it as that file

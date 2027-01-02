@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // jumpTester shows a list of 40 rows 300 by 500, rows 3 to 8 far taller

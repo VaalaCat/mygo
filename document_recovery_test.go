@@ -14,8 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/egoist/mygo/internal/platform"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 // recoveryDocs keeps the automatic restore from racing the explicit restores below.

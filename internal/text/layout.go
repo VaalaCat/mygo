@@ -16,7 +16,7 @@ import (
 	"unicode"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 	"golang.org/x/text/unicode/bidi"
 )
 

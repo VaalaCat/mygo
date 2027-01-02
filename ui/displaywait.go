@@ -3,8 +3,8 @@ package ui
 import (
 	"time"
 
-	"github.com/egoist/mygo/internal/pacing"
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/pacing"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 // A window's frames that follow each other come at the display's

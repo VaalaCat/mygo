@@ -4,8 +4,8 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // Replacement shows bytes Start to End of the text as something else in

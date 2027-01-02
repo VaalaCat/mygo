@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/internal/text"
+	"github.com/VaalaCat/mygo/internal/text"
 
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestTextInputBidiSelection selects with Shift and the arrows from the

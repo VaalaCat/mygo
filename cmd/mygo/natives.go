@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	fetch "github.com/egoist/mygo/internal/download"
-	"github.com/egoist/mygo/internal/nativegen"
-	"github.com/egoist/mygo/internal/nativelib"
+	fetch "github.com/VaalaCat/mygo/internal/download"
+	"github.com/VaalaCat/mygo/internal/nativegen"
+	"github.com/VaalaCat/mygo/internal/nativelib"
 )
 
 // pluginFile is what a Go package that binds native libraries tells the

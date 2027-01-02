@@ -37,7 +37,7 @@ var timeType = reflect.TypeFor[time.Time]()
 
 // ownModule is this framework's: a type of it is the world around an app, what
 // its pointers lead to, as a window or its elements, however close by.
-var ownModule = "github.com/egoist/mygo"
+var ownModule = "github.com/VaalaCat/mygo"
 
 // Lazily resolved so apps that don't call KeepState don't link debug.ReadBuildInfo.
 var (

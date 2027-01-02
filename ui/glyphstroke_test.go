@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // TestGlyphStroke strokes glyphs a Painter draws under them and over

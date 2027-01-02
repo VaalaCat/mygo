@@ -3,10 +3,10 @@ package richtext_test
 import (
 	"testing"
 
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-	"github.com/egoist/mygo/ui/richtext"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
+	"github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
+	"github.com/VaalaCat/mygo/ui/richtext"
 )
 
 func TestContextMenuLocale(t *testing.T) {

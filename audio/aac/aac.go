@@ -3,7 +3,7 @@
 // elsewhere. It decodes MP4 (.m4a, and fragmented .m4s as DASH streams it),
 // through package audio/mp4, and ADTS (.aac). Import it for its side effect:
 //
-//	import _ "github.com/egoist/mygo/audio/aac"
+//	import _ "github.com/VaalaCat/mygo/audio/aac"
 //
 // HE-AAC (AAC+, with SBR) and HE-AAC v2 it does not decode: their files
 // fail to open, and mp4.Track's Decodable says so of them.
@@ -17,8 +17,8 @@ import (
 	"errors"
 	"io"
 
-	"github.com/egoist/mygo/audio"
-	"github.com/egoist/mygo/audio/mp4"
+	"github.com/VaalaCat/mygo/audio"
+	"github.com/VaalaCat/mygo/audio/mp4"
 )
 
 func init() {

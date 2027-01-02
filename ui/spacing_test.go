@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // The built-in widgets' metrics follow the theme's Spacing, as an app's

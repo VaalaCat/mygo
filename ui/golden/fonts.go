@@ -1,6 +1,6 @@
 package golden
 
-import "github.com/egoist/mygo/internal/text"
+import "github.com/VaalaCat/mygo/internal/text"
 
 // ResetTextFonts makes the process read the platform's fonts again, as a
 // new process would: Shared starts over, and on Linux fontconfig's

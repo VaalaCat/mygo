@@ -2,7 +2,7 @@
 package making
 
 import (
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 var saved = ui.Text("x") // want `ui.Text made in package initialization panics`

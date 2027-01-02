@@ -19,7 +19,7 @@ func TestHostingView(t *testing.T) {
 	if err := Scaffold(dir, "card", []string{"swift"}); err != nil {
 		t.Fatal(err)
 	}
-	decl := "package card\n\nimport \"github.com/egoist/mygo/native\"\n\n// Card is a card.\n//\n//mygo:native\ntype Card interface {\n\tnative.View\n\tSetText(text string)\n\tClose() error\n}\n"
+	decl := "package card\n\nimport \"github.com/VaalaCat/mygo/native\"\n\n// Card is a card.\n//\n//mygo:native\ntype Card interface {\n\tnative.View\n\tSetText(text string)\n\tClose() error\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "card.go"), []byte(decl), 0o644); err != nil {
 		t.Fatal(err)
 	}

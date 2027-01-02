@@ -14,8 +14,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/egoist/mygo/internal/raster"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/raster"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // Images renders the composition's frames into image files named by

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/egoist/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/reactive"
 )
 
 // Async is a value fetched off the main thread (NewAsync) or supplied by

@@ -4,8 +4,8 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/egoist/mygo/internal/reactive"
-	sa "github.com/egoist/mygo/internal/styleattr"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	sa "github.com/VaalaCat/mygo/internal/styleattr"
 )
 
 // Attr is a style attribute: one property set to a value (Width,

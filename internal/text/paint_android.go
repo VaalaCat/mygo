@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/egoist/mygo/internal/mobile"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/mobile"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 func newEngine() engine {

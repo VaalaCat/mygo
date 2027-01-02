@@ -4,7 +4,7 @@ import (
 	"image/color"
 	"testing"
 
-	sty "github.com/egoist/mygo/style"
+	sty "github.com/VaalaCat/mygo/style"
 )
 
 // MinHeight and MaxHeight bound the width a column stretches an element

@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/egoist/mygo/internal/gpu/vulkan"
+	"github.com/VaalaCat/mygo/internal/gpu/vulkan"
 )
 
 // compile compiles the shader file within the Vulkan renderer's head and

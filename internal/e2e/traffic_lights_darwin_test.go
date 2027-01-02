@@ -5,9 +5,9 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/darwin"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/darwin"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestTrafficLightPositionAfterNativeLayout(t *testing.T) {

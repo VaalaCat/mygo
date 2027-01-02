@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/plugins/controls/internal/systemcontrols"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/plugins/controls/internal/systemcontrols"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // fake is a control that keeps what it is set to. Its view is none, so that

@@ -3,7 +3,7 @@ package ui
 import (
 	"time"
 
-	"github.com/egoist/mygo/internal/videobridge"
+	"github.com/VaalaCat/mygo/internal/videobridge"
 )
 
 // A VideoEngine plays one video for a VideoPlayer: package ui/video's

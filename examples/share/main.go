@@ -11,9 +11,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/egoist/mygo"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 var (
@@ -37,7 +37,7 @@ func (a *app) view() {
 				a.share(text.Bounds(), mygo.ShareOptions{Text: a.text.Peek()})
 			})
 			link = ui.Button("Share link").OnClick(func() {
-				a.share(link.Bounds(), mygo.ShareOptions{Title: "MyGo", URL: "https://github.com/egoist/mygo"})
+				a.share(link.Bounds(), mygo.ShareOptions{Title: "MyGo", URL: "https://github.com/VaalaCat/mygo"})
 			})
 			file = ui.PrimaryButton("Share file").OnClick(func() {
 				if err := os.WriteFile(a.file, []byte(a.text.Peek()), 0o644); err != nil {

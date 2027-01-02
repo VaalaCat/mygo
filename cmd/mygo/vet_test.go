@@ -28,7 +28,7 @@ func TestVetJSON(t *testing.T) {
 			"main.go": "package main\nfunc main() {}\n",
 		}},
 		{name: "both checks", files: map[string]string{
-			"main.go":     "package main\nimport \"github.com/egoist/mygo/ui\"\nvar saved = ui.Box()\nfunc main() { _ = saved }\n",
+			"main.go":     "package main\nimport \"github.com/VaalaCat/mygo/ui\"\nvar saved = ui.Box()\nfunc main() { _ = saved }\n",
 			"a/a.go":      badPrintf + selfAssignment,
 			"b/b.go":      badPrintf,
 			"b/b_test.go": "package lib\nimport (\"fmt\"; \"testing\")\nfunc TestExample(t *testing.T) { fmt.Printf(\"%d\", \"test\") }\n",
@@ -37,7 +37,7 @@ func TestVetJSON(t *testing.T) {
 			"a/a.go": badPrintf,
 		}, wantGo: []string{"a.go"}},
 		{name: "native UI findings alone", files: map[string]string{
-			"main.go": "package main\nimport \"github.com/egoist/mygo/ui\"\nvar saved = ui.Box()\nfunc main() { _ = saved }\n",
+			"main.go": "package main\nimport \"github.com/VaalaCat/mygo/ui\"\nvar saved = ui.Box()\nfunc main() { _ = saved }\n",
 		}, wantUI: true},
 		{name: "failed build", files: map[string]string{
 			"main.go": "package main\nfunc main() { missing() }\n",
@@ -145,7 +145,7 @@ func TestVetCgo(t *testing.T) {
 		}},
 		{name: "stored element", files: map[string]string{
 			"main.go":   "package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(answer(), saved) }\n",
-			"answer.go": strings.Replace(answer, "import \"C\"\n", "import \"C\"\n\nimport \"github.com/egoist/mygo/ui\"\n\nvar saved = ui.Box()\n", 1),
+			"answer.go": strings.Replace(answer, "import \"C\"\n", "import \"C\"\n\nimport \"github.com/VaalaCat/mygo/ui\"\n\nvar saved = ui.Box()\n", 1),
 		}, want: "1 native UI issue(s)"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -169,7 +169,7 @@ func TestVetPGO(t *testing.T) {
 		t.Skip("compiles programs")
 	}
 	dir := testModule(t, map[string]string{
-		"main.go":      "package main\n\nimport \"github.com/egoist/mygo/ui\"\n\nvar saved = ui.Box()\n\nfunc main() { _ = saved }\n",
+		"main.go":      "package main\n\nimport \"github.com/VaalaCat/mygo/ui\"\n\nvar saved = ui.Box()\n\nfunc main() { _ = saved }\n",
 		"default.pgo":  "",                                                  // an empty profile is a valid one
 		"util/util.go": "package util\n\nfunc Answer() int { return 42 }\n", // ui is a dependency of main alone
 	})

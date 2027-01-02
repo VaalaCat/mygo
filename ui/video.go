@@ -12,8 +12,8 @@ import (
 	"time"
 	"weak"
 
-	"github.com/egoist/mygo/internal/reactive"
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/reactive"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // A VideoDecoder decodes a video's frames one after another, for a

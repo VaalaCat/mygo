@@ -3,9 +3,9 @@ package ui
 import (
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/internal/civil"
-	"github.com/egoist/mygo/style"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/internal/civil"
+	"github.com/VaalaCat/mygo/style"
 )
 
 // DateRange is a range of days, from the day of Start to the day of End,

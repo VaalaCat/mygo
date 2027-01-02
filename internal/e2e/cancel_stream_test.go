@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 var untilCanceledStopped = make(chan error, 1)

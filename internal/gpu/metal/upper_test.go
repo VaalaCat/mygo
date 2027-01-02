@@ -5,7 +5,7 @@ package metal
 import (
 	"testing"
 
-	"github.com/egoist/mygo/internal/scene"
+	"github.com/VaalaCat/mygo/internal/scene"
 )
 
 // splitScene is a frame with a menu over a row, over half of a view that

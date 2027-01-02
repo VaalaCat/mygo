@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/i18n"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo/i18n"
+	"github.com/VaalaCat/mygo/ui"
 )
 
 // The wheels choose a day whose midnight the clocks skip, which begins at

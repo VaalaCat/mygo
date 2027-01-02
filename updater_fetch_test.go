@@ -2,7 +2,7 @@
 
 package mygo
 
-import "github.com/egoist/mygo/internal/updatehttp"
+import "github.com/VaalaCat/mygo/internal/updatehttp"
 
 // Tests fetch updates as the builds with updates do (updater_start.go).
 func init() { httpGet = updatehttp.Get }

@@ -25,8 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/internal/update"
-	"github.com/egoist/mygo/internal/update/pq"
+	"github.com/VaalaCat/mygo/internal/update"
+	"github.com/VaalaCat/mygo/internal/update/pq"
 )
 
 type updateRoundTripper func(*http.Request) (*http.Response, error)
@@ -329,7 +329,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 func main() {
@@ -636,7 +636,7 @@ func TestBuildSignCommandBeforeUpdate(t *testing.T) {
 		t.Skip("uses sh")
 	}
 	dir := testModule(t, map[string]string{
-		"main.go":   "package main\n\nimport \"github.com/egoist/mygo\"\n\nfunc main() { mygo.App.Run() }\n",
+		"main.go":   "package main\n\nimport \"github.com/VaalaCat/mygo\"\n\nfunc main() { mygo.App.Run() }\n",
 		"mygo.json": `{"name": "Signed App", "identifier": "com.example.signedapp", "version": "1.0.0"}`,
 	})
 	pub, priv, _ := ed25519.GenerateKey(nil)

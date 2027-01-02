@@ -5,16 +5,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/i18n"
-	s "github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
+	"github.com/VaalaCat/mygo"
+	"github.com/VaalaCat/mygo/i18n"
+	s "github.com/VaalaCat/mygo/style"
+	"github.com/VaalaCat/mygo/ui"
 
 	// MyGo's own strings in the languages of the gallery that MyGo is
 	// translated to; its others show them in English.
-	_ "github.com/egoist/mygo/locales/ja"
-	_ "github.com/egoist/mygo/locales/zh-Hans"
-	_ "github.com/egoist/mygo/locales/zh-Hant"
+	_ "github.com/VaalaCat/mygo/locales/ja"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hans"
+	_ "github.com/VaalaCat/mygo/locales/zh-Hant"
 )
 
 // galleryLanguages are the languages the gallery declares, its own first:

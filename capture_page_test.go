@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/egoist/mygo/internal/wait"
+	"github.com/VaalaCat/mygo/internal/wait"
 )
 
 func TestCapturePage(t *testing.T) {

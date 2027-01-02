@@ -14,7 +14,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/egoist/mygo/internal/platform"
+	"github.com/VaalaCat/mygo/internal/platform"
 )
 
 const observerMainHelperEnv = "MYGO_TEST_DARWIN_OBSERVER_MAIN"

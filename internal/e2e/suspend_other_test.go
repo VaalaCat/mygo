@@ -5,7 +5,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/egoist/mygo"
+	"github.com/VaalaCat/mygo"
 )
 
 // pageController is WebView2's (suspend_windows_test.go).
