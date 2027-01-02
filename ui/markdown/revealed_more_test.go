@@ -106,7 +106,8 @@ func TestRevealedWithoutFade(t *testing.T) {
 // A sentence Stream holds back keeps the view unrevealed, without frames,
 // until the stream is done and shows it.
 func TestRevealedBySentence(t *testing.T) {
-	m, tt := newRevealChat(t, "A whole sentence. And half of", &Options{Reveal: &Reveal{Unit: BySentence, Fade: -1}}, 600, 400)
+	m, tt := newRevealChat(t, "", &Options{Reveal: &Reveal{Unit: BySentence, Fade: -1}}, 600, 400)
+	m.text.Set("A whole sentence. And half of")
 	tt.Advance(time.Second)
 	if m.revealed() {
 		t.Error("revealed with a sentence held back")

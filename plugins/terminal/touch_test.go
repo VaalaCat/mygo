@@ -97,7 +97,7 @@ func TestFingerTellsProgram(t *testing.T) {
 	ch := float32(term.v.cellH) / term.v.scale
 	tt.FingerDown(pt(1, 1))
 	tt.FingerMove(pt(1, 21))
-	tt.FingerMove(pt(1, 21+2.5*ch))
+	tt.FingerMove(pt(1, 1+8+2.5*ch)) // Two and a half rows beyond touch slop.
 	tt.FingerCancel()
 	tt.Frame()
 	if got, want := conn.take(term), "\x1b[<64;1;1M\x1b[<64;1;1M"; got != want {

@@ -32,7 +32,7 @@ layout(location = 13) in vec4 aTransform2; // the projective row's g and h, and 
 
 uniform vec2 uSize;
 
-// The fragment shader's inputs take 55 components. OpenGL ES 3.0 promises
+// The fragment shader's inputs take 56 components. OpenGL ES 3.0 promises
 // 60, and some drivers count a few of their own in them (Mali's Bifrost
 // three, #3061), so the instance's whole numbers share one input (vFlags):
 // bit 0 is Transform0.w, bits 1 and 2 Transform1.w, bit 3 Transform2.z,
@@ -40,6 +40,7 @@ uniform vec2 uSize;
 flat out vec3 vTransform0;
 flat out vec3 vTransform1;
 flat out vec2 vTransform2;
+flat out float vClipRadius;
 out vec4 vPoint; // the position in pixels, and the texture coordinates
 flat out vec4 vRect;
 flat out vec4 vRadii;
@@ -87,6 +88,7 @@ void main() {
 	vTransform0 = aTransform0.xyz;
 	vTransform1 = aTransform1.xyz;
 	vTransform2 = aTransform2.xy;
+	vClipRadius = aTransform2.w;
 	vRect = aRect;
 	vRadii = aRadii;
 	vInner = aInner;
@@ -110,6 +112,7 @@ void main() {
 flat in vec3 vTransform0;
 flat in vec3 vTransform1;
 flat in vec2 vTransform2;
+flat in float vClipRadius;
 in vec4 vPoint;
 flat in vec4 vRect;
 flat in vec4 vRadii;
@@ -252,12 +255,18 @@ float localCoverage(vec2 p, vec4 rect, vec4 radii, float affine, Frame fr) {
 }
 float clipCoverage() {
 	float cm = clipMode();
-	if (cm > 2.5)
+	if (cm > 2.5 && vClipRadius == 0.0)
 		return 1.0;
 	Frame fr = frameOf();
 	vec2 world = fr.s;
 	if (cm < 0.5)
 		return rectCoverage(world, vClip, vClipRadii);
+	if (cm > 2.5) {
+		// A stretched card, optionally with its own rectangular viewport.
+		vec4 radii = vClipRadius > 0.0 ? vec4(vClipRadius) : vClipRadii;
+		float card = localCoverage(vPoint.xy, vClip, radii, 1.0, fr);
+		return vClipRadius > 0.0 ? card * rectCoverage(world, vClipRadii, vec4(0.0)) : card;
+	}
 	if (cm > 1.5)
 		return localCoverage(vPoint.xy, vClip, vec4(0.0), transformedAA(), fr) *
 			   texture(uClipMask, (world - vClipRadii.xy) / vClipRadii.zw).a;

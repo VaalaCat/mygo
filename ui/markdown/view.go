@@ -165,6 +165,9 @@ type Options struct {
 	// matter too (parser.ExtFrontmatter), which shows otherwise only with
 	// EnableFrontmatter.
 	Block func(d *parser.Document, i int) bool
+	// BlockGroup returns the last sibling block that Block draws as part of i.
+	// Return i to draw the block alone. It is used only with Block set.
+	BlockGroup func(d *parser.Document, i int) int
 	// frontmatter is set only by EnableFrontmatter, so that views that
 	// don't use it don't link the collapsible block.
 	frontmatter func(st *viewState, r *blockRow)
@@ -215,6 +218,52 @@ type ViewElement struct {
 // that the text that came so far shows: text held back for a sentence, a
 // line or a paragraph to end keeps it false until the stream is done.
 func (v *ViewElement) Revealed() ui.Reader[bool] { return v.revealed }
+
+// ExcerptBounds 返回已排版正文中第一处匹配的局部矩形，不滚动、不改变选区。
+// 参数为渲染后的文字，不含 Markdown 标记；尚未排版或找不到时返回 false。
+func (v *ViewElement) ExcerptBounds(excerpt string) (ui.Rect, bool) {
+	if !v.Valid() || excerpt == "" {
+		return ui.Rect{}, false
+	}
+	var best ui.Rect
+	found := false
+	for _, n := range v.st.elems {
+		if n.row.pass != v.st.pass {
+			continue
+		}
+		if r, ok := n.el.TextMatchBounds(excerpt); ok && (!found || r.Y < best.Y || r.Y == best.Y && r.X < best.X) {
+			best, found = r, true
+		}
+	}
+	if !found {
+		elements := make([]ui.Element, 0, len(v.st.elems))
+		for _, n := range v.st.elems {
+			if n.row.pass == v.st.pass && n.el.Valid() {
+				elements = append(elements, n.el)
+			}
+		}
+		slices.SortFunc(elements, func(a, b ui.Element) int {
+			x, y := v.st.elems[a.ID()], v.st.elems[b.ID()]
+			if x.row.i != y.row.i {
+				return x.row.i - y.row.i
+			}
+			if a.Bounds().Y < b.Bounds().Y {
+				return -1
+			}
+			if a.Bounds().Y > b.Bounds().Y {
+				return 1
+			}
+			return 0
+		})
+		best, found = ui.TextSequenceBounds(elements, excerpt)
+	}
+	if found {
+		b := v.Bounds()
+		best.X -= b.X
+		best.Y -= b.Y
+	}
+	return best, found
+}
 
 // ScrollToAnchor scrolls the scroll containers around the view to bring
 // to their top the block Options.AnchorBlock finds for name, the heading
@@ -545,6 +594,11 @@ type viewInput struct {
 // reveal shows by now.
 func (st *viewState) update(text string, streaming bool) {
 	now := st.c.Now()
+	if st.pass == 0 && streaming {
+		// 初次挂载直接展示已有正文，之后只渐显新追加的内容。
+		st.reveal.src, st.reveal.shown = text, len(text)
+	}
+
 	st.tableStable = len(st.doc.Source())
 	if st.fade != nil && len(st.reveal.marks) != 0 {
 		st.tableStable = st.reveal.marks[0].at
@@ -642,7 +696,8 @@ type blockRow struct {
 	key blockKey
 	// i is the block's index in the document now, and pass the sync that
 	// last saw it.
-	i, pass int
+	i, pass   int
+	groupLast int
 	// look is the room above it and how far it faded in, which its box
 	// shows. lookSig follows it for a box made while text streams in or
 	// fades; a box made once the view settled shows it fixed.
@@ -701,7 +756,7 @@ type blockRow struct {
 // heading and a cell have a revision.
 type blockSeen struct {
 	end, next int
-	rev       uint32
+	rev       uint64
 	src       uint64
 }
 
@@ -816,7 +871,9 @@ func (st *viewState) syncKids(r *blockRow, parent int, tight bool, base spanStyl
 	kids := st.kidsOf(r)
 	first, fmHidden := true, false
 	prevHeading := 0
-	for j := parent + 1; j < d.Block(parent).Next; j = d.Block(j).Next {
+	limit := d.Block(parent).Next
+	for j, next := parent+1, 0; j < limit; j = next {
+		next = d.Block(j).Next
 		if !st.shows(j) {
 			continue
 		}
@@ -837,12 +894,20 @@ func (st *viewState) syncKids(r *blockRow, parent int, tight bool, base spanStyl
 		if fmHidden {
 			top, fmHidden = -top, false
 		}
+		// Make one row for siblings that the hook draws together.
+		last := j
+		if st.o.Block != nil && st.o.BlockGroup != nil {
+			if end := st.o.BlockGroup(d, j); j < end && end < limit && d.Block(end).Parent == parent {
+				last, next = end, d.Block(end).Next
+			}
+		}
 		row := st.setLook(r, st.rowOf(r, j), blockLook{top, st.alphaOf(j)})
+		row.groupLast = last
 		st.syncRow(row, j, tight, base)
 		kids.add(row)
 		prevHeading = 0
-		if b.Kind == parser.Heading {
-			prevHeading = b.Level
+		if tail := d.Block(last); tail.Kind == parser.Heading {
+			prevHeading = tail.Level
 		}
 		first = false
 		if b.Kind == parser.Frontmatter && st.o.frontmatter == nil {
@@ -932,8 +997,13 @@ func (st *viewState) syncRow(r *blockRow, j int, tight bool, base spanStyle) {
 	b := d.Block(j)
 	if st.o.Block != nil {
 		// Asked again as the block changes.
-		d.Inlines(j) // their revision
-		now := blockSeen{b.End, b.Next, b.Revision(), maphash.String(seenSeed, d.Source()[b.Start:b.End])}
+		var rev uint64
+		for i := j; i <= r.groupLast; i = d.Block(i).Next {
+			d.Inlines(i)
+			rev = rev*1099511628211 + uint64(d.Block(i).Revision())
+		}
+		last := d.Block(r.groupLast)
+		now := blockSeen{last.End, last.Next, rev, maphash.String(seenSeed, d.Source()[b.Start:last.End])}
 		if r.ver == nil {
 			r.ver, r.seen = ui.NewSignal(0), now
 		} else if now != r.seen {

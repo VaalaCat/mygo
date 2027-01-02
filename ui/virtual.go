@@ -209,6 +209,8 @@ type virtual[T any, K comparable] struct {
 	// top is above the view's.
 	anchor int
 	off    float64
+	// paintRebase keeps the anchor on its pixels when its measured prefix moves.
+	paintRebase float64
 	// upLeft is wheel-up travel the last walk could not measure past
 	// the mount cap, applied again next layout.
 	upLeft    float64
@@ -217,6 +219,7 @@ type virtual[T any, K comparable] struct {
 	// keepOffset keeps the anchor row's index, rather than its item, as
 	// the items change (ListElement.KeepOffset).
 	keepOffset bool
+	pin        *startPin[K]
 	// want is a row to show, at align (0 for as little scrolling as
 	// shows it), -1 for none.
 	want      int
@@ -316,7 +319,7 @@ type virtual[T any, K comparable] struct {
 	rows   map[K]*vrow[T, K]
 	byNode map[nodeID]*vrow[T, K]
 	order  []*vrow[T, K]
-	pass  uint32
+	pass   uint32
 	// What the last layout found: the rows in view, the size of the view,
 	// the gap between rows, the height of the content, and whether the
 	// view shows the end.
@@ -330,11 +333,12 @@ type virtual[T any, K comparable] struct {
 	// known put it, following its item as the items change on the way.
 	// aiming is true while glideTo is starting that track in glideTop's
 	// coordinates.
-	land      *track
-	landRow   int
-	landKey   K
-	landAlign style.Alignment
-	aiming    bool
+	land             *track
+	landRow          int
+	landKey          K
+	landAlign        style.Alignment
+	aiming           bool
+	landEndAnimation *Animation
 }
 
 // newVirtual makes a virtual container in c, of no rows yet.
@@ -483,12 +487,34 @@ func (v *virtual[T, K]) rowAt(y float64) int {
 	return max(0, min(v.hs.rowAt(y, float64(v.gap)), v.n-1))
 }
 
+// scrollEnd 表示列表的滚动终点，不等同于把某一行底边贴到视口底部。
+const scrollEnd style.Alignment = 255
+
+// startPin 保存目标键、定位及是否已恢复跟底。
+type startPin[K comparable] struct {
+	key            K
+	enabled, dirty bool
+	row            int
+	follow         bool
+	animate        *Animation
+}
+
+// slack 用当前布局已经量好的行高补齐目标行以下不足一屏的部分。
+func (v *virtual[T, K]) slack(content float64) float64 {
+	// 1. 补齐顶置行到内容末尾不足一屏的距离。
+	if v.pin == nil || v.pin.row < 0 || v.pin.row >= v.n {
+		return 0
+	}
+	return max(0, v.top(v.pin.row)+float64(v.h)-content)
+}
+
 func (v *virtual[T, K]) contentSize() (float32, float32) {
 	return 0, float32(v.total())
 }
 
 func (v *virtual[T, K]) bar() (float64, float64, float64) {
-	return v.top(v.anchor) + v.off, v.total(), float64(v.h)
+	content := v.total()
+	return v.top(v.anchor) + v.off, content + v.slack(content), float64(v.h)
 }
 
 // pixelOffset returns where the view is in the content for lining its rows
@@ -496,10 +522,14 @@ func (v *virtual[T, K]) bar() (float64, float64, float64) {
 // rows not measured, which changes as any row does, and would have rows
 // that stay where they are take their pixels anew.
 func (v *virtual[T, K]) pixelOffset() float64 {
+	return v.pixelTop(v.anchor) + v.off - v.paintRebase
+}
+
+func (v *virtual[T, K]) pixelTop(i int) float64 {
 	if v.fixed > 0 {
-		return v.top(v.anchor) + v.off
+		return v.top(i)
 	}
-	return v.hs.topWith(v.anchor, float64(v.gap), 0) + v.off
+	return v.hs.topWith(i, float64(v.gap), 0)
 }
 
 // pinnedAt returns the header stuck at the top of the view and how far
@@ -578,22 +608,18 @@ func (v *virtual[T, K]) scrollBy(dy float64) bool {
 	if v.land == nil {
 		v.dropRetained()
 	}
+	v.syncScrollItems()
 	if v.n == 0 || dy == 0 || dy < 0 && v.anchor == 0 && v.off <= 0 || dy > 0 && v.atEnd {
 		return false
-	}
-	if v.stale {
-		// The items changed since the rows were placed, as older messages
-		// load in the frame the wheel scrolls: the anchor finds its item
-		// first, and the wheel moves from there.
-		v.sync()
 	}
 	gap := float64(v.gap)
 	if dy > float64(v.h)*4 || -dy > float64(v.h)*4 {
 		// Far: from the offsets known and estimated. To the end as
 		// estimated or past it, as End does, the last row shows at the
 		// bottom, measured as the rows are placed.
-		if to := v.top(v.anchor) + v.off + dy; dy > 0 && to >= v.total()-float64(v.h)-0.5 {
-			v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, style.End, false, 0
+		off, total, view := v.bar()
+		if to := off + dy; dy > 0 && to >= total-view-0.5 && v.land == nil {
+			v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, scrollEnd, false, 0
 		} else {
 			v.moveTo(to)
 		}
@@ -617,6 +643,39 @@ func (v *virtual[T, K]) scrollBy(dy float64) bool {
 	v.e.flashBars(v.id)
 	v.e.mark(v.id, dirtyWindow|dirtyPaint|dirtyAccess)
 	return true
+}
+
+// layoutTouchItems places updated items before a finger tests the scroll limits.
+func (v *virtual[T, K]) layoutTouchItems() {
+	if v.stale || v.atEnd && v.e.n(v.id).dirty&dirtyWindow != 0 {
+		v.e.layout()
+	}
+}
+
+// canTouchScroll reports whether the laid-out list can move in this direction.
+func (v *virtual[T, K]) canTouchScroll(dy float32) bool {
+	return dy < 0 && (v.anchor > 0 || v.off > 0) || dy > 0 && (!v.atEnd || v.following && v.lagFrom > 0)
+}
+
+// touchScroll scrolls the rows and returns the distance the list used.
+func (v *virtual[T, K]) touchScroll(dy float32) float32 {
+	d := float64(dy)
+	xe := v.e.ext[v.id]
+	off, total, view := v.bar()
+	before := v.pixelOffset()
+	lag := v.lag(v.e.now)
+	if !xe.scroll.onScroll(0, dy) {
+		return 0
+	}
+	if d > 0 && lag > 0 {
+		return float32(min(d, lag))
+	}
+	if d > 0 && off+d >= total-view || d < 0 && off+d <= 0 {
+		// Confirm the edge against measured rows, not the prefix estimates.
+		v.e.layout()
+		return float32(max(min(d, 0), min(max(d, 0), v.pixelOffset()-before)))
+	}
+	return dy
 }
 
 // scroll is the container's wheel: it scrolls, and reports whether it
@@ -677,6 +736,8 @@ func (v *virtual[T, K]) notch(dx, dy float32) (float32, float32) {
 // wheelAt returns where the rows are scrolled, sideways as the wheel
 // turns (wheelBy) and down, for the notches of a wheel on their way.
 func (v *virtual[T, K]) wheelAt() (float32, float32) {
+	// 条目刚变化时先移动锚点，缓动据此平移目标。
+	v.syncScrollItems()
 	var x float32
 	if v.side != nil {
 		x = v.side.sx
@@ -782,10 +843,16 @@ func (v *virtual[T, K]) glideTotal() float64 {
 	if v.n == 0 {
 		return 0
 	}
-	if v.fixed > 0 {
-		return v.total()
-	}
 	return v.glideTop(v.n) - float64(v.gap)
+}
+
+// glideEnd returns the scroll limit in the track's coordinates, including PinStart's slack.
+func (v *virtual[T, K]) glideEnd(total float64) float64 {
+	end := max(0, total-float64(v.h))
+	if v.pin != nil && v.pin.row >= 0 && v.pin.row < v.n {
+		end = max(end, v.glideTop(v.pin.row))
+	}
+	return end
 }
 
 // glideActive reports whether a smooth row ScrollTo owns the active scroll
@@ -828,6 +895,8 @@ func (v *virtual[T, K]) glideTo(i int, align style.Alignment, a []Animation) {
 	top := v.glideTop(i) - off
 	var delta float64
 	switch align {
+	case scrollEnd:
+		delta = v.glideEnd(total) - off
 	case style.Start:
 		delta = top
 	case style.End:
@@ -848,12 +917,16 @@ func (v *virtual[T, K]) glideTo(i int, align style.Alignment, a []Animation) {
 		// Do not reuse a scroll track that is in bar()'s coordinates.
 		e.stopScroll(v.id)
 	}
-	y := max(0, min(off+delta, total-view))
+	y := max(0, min(off+delta, v.glideEnd(total)))
 	v.aiming = true
 	e.scrollTo(v.id, 0, float32(y), a)
 	v.aiming = false
 	if m := e.ext[v.id].more.motion; m != nil && m.tracks[propScroll] != nil {
 		v.land, v.landRow, v.landKey, v.landAlign = m.tracks[propScroll], i, v.keyOf(v.at(i)), align
+		v.landEndAnimation = nil
+		if align == scrollEnd && v.pin != nil && v.pin.row >= 0 {
+			v.landEndAnimation = &a[0]
+		}
 	}
 }
 
@@ -863,10 +936,13 @@ func (v *virtual[T, K]) landed() {
 	if m := v.e.ext[v.id].more.motion; m != nil && m.tracks[propScroll] == v.land {
 		return
 	}
-	if !v.land.moving && !v.land.pending && v.landRow < v.n {
+	if !v.land.moving && !v.land.pending && v.landRow >= 0 && v.landRow < v.n {
+		if v.landEndAnimation != nil {
+			return // 内容已变化时，等本帧排完再续走到新的终点。
+		}
 		v.want, v.wantAlign, v.wantPart, v.wantFrames = v.landRow, v.landAlign, false, 0
 	}
-	v.land = nil
+	v.land, v.landEndAnimation = nil, nil
 }
 
 // show scrolls to row i at align when the rows are next placed: Start
@@ -884,7 +960,10 @@ func (v *virtual[T, K]) show(i int, align style.Alignment) {
 func (v *virtual[T, K]) takeOver() {
 	v.e.stopWheel(v.id)
 	v.e.stopScroll(v.id)
-	v.land = nil
+	v.land, v.landEndAnimation = nil, nil
+	if v.pin != nil {
+		v.pin.animate = nil
+	}
 	v.dropRetained()
 	v.off -= v.upLeft
 	v.upLeft = 0
@@ -1176,6 +1255,67 @@ func (v *virtual[T, K]) holdsFocus(r *vrow[T, K]) bool {
 	return false
 }
 
+// syncScrollItems aligns the anchor with new items before a scroll reads it.
+// It only updates the row index and estimates; layout measures the rows.
+func (v *virtual[T, K]) syncScrollItems() bool {
+	if v.stale {
+		if v.pin != nil {
+			v.pin.dirty = true
+		}
+		return v.sync()
+	}
+	return false
+}
+
+// walkUp places the scroll origin against measured rows above its anchor.
+func (v *virtual[T, K]) walkUp() bool {
+	mounts := 0
+	capped := false
+	for v.off < 0 && v.anchor > 0 {
+		if mounts >= virtualMaxRows {
+			// Past the cap the walk stops and re-aims next layout:
+			// estimates would misland the wheel travel.
+			capped = true
+			break
+		}
+		v.anchor--
+		mounts++
+		if row := v.row(v.anchor); row != nil {
+			v.off += float64(v.size(row) + v.gap)
+		} else {
+			v.off += v.height(v.anchor) + float64(v.gap)
+		}
+	}
+	return capped
+}
+
+// scrollListPull takes as much visible pull as the rows above can hold.
+// Normal layout uses the same row sizes at the same width.
+func (v *virtual[T, K]) scrollListPull(pull float64) float64 {
+	if v.anchor == 0 && v.off <= 0 || pull == 0 {
+		return 0
+	}
+	e := v.e
+	saved := e.windowing
+	e.windowing = v.id
+	defer func() { e.windowing = saved }()
+	v.pass++
+	// A short list may have left room before the old first row. Keep its
+	// screen position when this pull takes over from following the end.
+	lead := max(0, followPlace(e.style(v.id).Justify, v.content, float64(v.h)))
+	v.off -= lead + pull
+	v.walkUp()
+	travel := pull - min(max(0, -v.off), pull)
+	v.off = max(0, v.off)
+	if travel > 0 {
+		// The rest of this drag can head back to the end before layout.
+		v.atEnd = false
+	}
+	v.userMoved = true
+	e.mark(v.id, dirtyWindow|dirtyPaint|dirtyAccess)
+	return travel
+}
+
 // selectedRows returns the first and last rows of the selection of the
 // texts around the container (Selectable) in its rows, which are kept
 // while they scroll away: the selection holds only while all its texts
@@ -1242,7 +1382,7 @@ func (v *virtual[T, K]) rowOf(id nodeID) int {
 }
 
 // sync follows a change of the items: the anchor stays on its item.
-func (v *virtual[T, K]) sync() {
+func (v *virtual[T, K]) sync() bool {
 	v.stale = false
 	// Where the view was, in the active scroll track's coordinates, for a
 	// scroll on its way to go on from where the anchor goes.
@@ -1253,6 +1393,7 @@ func (v *virtual[T, K]) sync() {
 		return v.top(v.anchor) + v.off
 	}
 	was := scrollAt()
+	paintWas := v.pixelTop(v.anchor)
 	moved := 0
 	if v.keyed && !v.keepOffset && v.n > 0 {
 		// Near where it was: rows came or went above, as older messages
@@ -1272,6 +1413,12 @@ func (v *virtual[T, K]) sync() {
 		}
 	}
 	v.hs.resize(v.n)
+	if v.laid {
+		v.paintRebase += v.pixelTop(v.anchor) - paintWas
+	}
+	if moved > 0 && v.e.touch != nil {
+		v.e.touch.listPrepended(v.id)
+	}
 	if len(v.shownH) > 2*v.n+64 {
 		// The heights of rows whose items went.
 		live := make(map[K]float32, v.n)
@@ -1288,7 +1435,9 @@ func (v *virtual[T, K]) sync() {
 	}
 	if v.land != nil {
 		// A ScrollTo on its way lands on its item, wherever it went.
-		if i, ok := v.find(v.landKey, v.landRow, true); ok {
+		if v.landAlign == scrollEnd {
+			v.landRow = v.n - 1
+		} else if i, ok := v.find(v.landKey, v.landRow, true); ok {
 			v.landRow = i
 		}
 	}
@@ -1306,10 +1455,14 @@ func (v *virtual[T, K]) sync() {
 		}
 		if i, ok := v.find(r.key, r.i, true); ok {
 			r.i = i
+			if r.idx != nil {
+				r.idx.Set(i)
+			}
 		} else {
 			r.i = -1
 		}
 	}
+	return moved > 0
 }
 
 // current returns the index of row r's item among the items as they are
@@ -1367,6 +1520,7 @@ func (v *virtual[T, K]) layout(full bool) {
 		v.columns(w, gapX)
 	}
 	before := v.content
+	heightChanged := v.laid && h != v.h
 	v.w, v.h, v.gap = w, h, gapY
 	if v.spaced > 0 {
 		v.fixed = v.spaced * e.spacingOf(v.id)
@@ -1384,6 +1538,17 @@ func (v *virtual[T, K]) layout(full bool) {
 	}
 	v.pass++
 	v.rewalk, v.walkCapped = v.walkCapped, false
+	if p := v.pin; p != nil && (p.dirty || v.stale) {
+		p.dirty = false
+		row, ok := -1, false
+		if p.enabled && v.n > 0 {
+			row, ok = v.find(p.key, max(0, p.row), true)
+		}
+		if !ok {
+			row = -1
+		}
+		p.row = row
+	}
 	if v.stale {
 		// Rows placed before: the rows made now are of items that came.
 		v.entering = v.laid
@@ -1392,37 +1557,30 @@ func (v *virtual[T, K]) layout(full bool) {
 	}
 	if v.n == 0 {
 		v.anchor, v.off = 0, 0
+		v.paintRebase = 0
 	} else {
 		v.anchor = max(0, min(v.anchor, v.n-1))
+	}
+	if v.laid && v.n > 0 && v.fixed == 0 {
+		// Measurements above the anchor change its pixel origin, not the scroll it consumed.
+		anchor, before := v.anchor, v.pixelTop(v.anchor)
+		defer func() { v.paintRebase += v.pixelTop(anchor) - before }()
 	}
 	if v.wantEnd {
 		// The end as the items are now, which may have grown since.
 		v.wantEnd = false
-		if v.want >= 0 && !v.wantPart {
-			v.want = v.n - 1
+		if v.land == nil && v.n > 0 {
+			v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, scrollEnd, false, 0
 		}
 	}
 	// Scrolled up past the anchor: the rows above, measured as they come,
 	// so that the rows in view move by as much as the wheel did.
 	v.off -= v.upLeft
 	v.upLeft = 0
-	mounts := 0
-	capped := false
-	for v.off < 0 && v.anchor > 0 {
-		if mounts >= virtualMaxRows {
-			// Past the cap the walk stops and re-aims next layout:
-			// estimates would misland the wheel travel.
-			capped = true
-			break
-		}
-		v.anchor--
-		mounts++
-		if row := v.row(v.anchor); row != nil {
-			v.off += float64(v.size(row) + v.gap)
-		} else {
-			v.off += v.height(v.anchor) + float64(v.gap)
-		}
+	if v.e.touch != nil && v.e.touch.holds(v.id) {
+		v.e.touch.rebaseListPull(v.id, v.scrollListPull)
 	}
+	capped := v.walkUp()
 	if capped && v.off < 0 {
 		v.upLeft = -v.off // re-aim next layout instead of discarding it
 		v.e.schedule(0, func() { v.e.mark(v.id, dirtyWindow) })
@@ -1434,12 +1592,26 @@ func (v *virtual[T, K]) layout(full bool) {
 	// pinned says the view glides to its end, the bottom of the last row
 	// showing at bottomAt.
 	pinned, bottomAt := false, 0.0
-	if v.follow {
+	pinning := v.pin != nil && v.pin.row >= 0
+	if pinning && heightChanged && v.follow && v.following && v.atEnd && !v.userMoved && v.want < 0 && v.land == nil && v.n > 0 {
+		// 视口变化时对齐新的滚动终点，后续内容增长仍按原来的置顶方式处理。
+		v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, scrollEnd, false, 0
+		v.lagFrom, v.ends.seen = 0, false
+	} else if pinning && !v.pin.follow || v.land != nil && v.landAlign == scrollEnd {
+		v.lagFrom, v.ends.seen = 0, false
+	} else if v.follow {
 		if lag := v.followEnd(st.Justify); lag != 0 {
 			pinned = true
 			C := v.total()
-			bottomAt = followPlace(st.Justify, C, float64(h)) + lag + C
+			bottomAt = followPlace(st.Justify, C+v.slack(C), float64(h)) + lag + C
 		}
+	}
+	if p := v.pin; p != nil && p.animate != nil {
+		a := p.animate
+		p.animate = nil
+		i := v.want
+		v.want = -1
+		v.glideTo(i, style.Start, []Animation{*a})
 	}
 	if v.land != nil {
 		v.landed()
@@ -1514,6 +1686,9 @@ func (v *virtual[T, K]) layout(full bool) {
 		}
 		end = i
 		bottom := y - gap
+		if end == v.n && pinning {
+			bottom += v.slack(v.total())
+		}
 		if end == v.n && below == 0 && bottom < H-0.01 && (v.anchor > 0 || v.off > 0) {
 			// The end is above the bottom of the view: back to show it at
 			// the bottom, measuring the rows above as they come.
@@ -1648,11 +1823,47 @@ func (v *virtual[T, K]) layout(full bool) {
 		v.noteHeld(t)
 	}
 	v.content = v.total()
+	if tr := v.land; tr != nil && v.n > 0 && (v.landAlign == scrollEnd || pinning && v.landAlign == style.Start && v.landRow == v.pin.row) {
+		// 用实测行高重新定位动画终点。
+		goal := tr.goal()
+		target := v.glideTop(v.landRow)
+		if v.landAlign == scrollEnd {
+			target = v.glideEnd(v.glideTotal())
+		}
+		off := v.glideTop(v.anchor) + v.off
+		if !tr.moving && !tr.pending && v.landEndAnimation != nil {
+			a := *v.landEndAnimation
+			v.land, v.landEndAnimation = nil, nil
+			if math.Abs(target-off) > 0.01 && float32(target) != float32(off) {
+				// 末帧发现终点变化时，从刚排出的位置继续滚动。
+				a.Delay = 0
+				v.glideTo(v.n-1, scrollEnd, []Animation{a})
+			} else if !v.atEnd && v.n > 0 {
+				v.show(v.n-1, scrollEnd)
+			}
+		} else if target != goal[1] {
+			tr.shift(1, off-tr.value[1])
+			if tr.curve && !tr.pending {
+				progress := float64(tr.ease(float32(tr.at.Sub(tr.start).Seconds() / tr.duration.Seconds())))
+				if v.landEndAnimation != nil && progress > 0.75 && math.Abs(target-goal[1]) > 0.5 {
+					// 临近落地时才量到的距离继续滑过去，不压到最后一帧。
+					tr.retarget([maxChannels]float64{1: target}, *v.landEndAnimation)
+				} else if progress < 1 {
+					tr.from[1] = (tr.value[1] - progress*target) / (1 - progress)
+				}
+			}
+			goal[1] = target
+		}
+	}
 	v.laid = true
 	if v.follow && (v.userMoved || v.lagFrom == 0) {
 		// Scrolled away from the end, it stops following it; back to it,
 		// it follows again.
 		v.following = v.atEnd
+		if (!pinning || v.pin.follow) && v.land == nil && v.following && v.glide != nil && !v.ends.seen && v.n > 0 && !e.reduceMotion {
+			v.markEnd(v.first, v.content, math.Abs(float64(v.h)-v.content) < 0.5)
+			v.endsWas, v.lagWas = v.ends, 0
+		}
 		if v.userMoved {
 			v.lagFrom = 0
 		}
@@ -1713,7 +1924,7 @@ func (v *virtual[T, K]) followEnd(justify style.Alignment) float64 {
 		v.ends.seen = false
 		return 0
 	}
-	v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, style.End, false, 0
+	v.want, v.wantAlign, v.wantPart, v.wantFrames = v.n-1, scrollEnd, false, 0
 	if v.glide == nil {
 		return 0
 	}
@@ -1768,7 +1979,7 @@ func (v *virtual[T, K]) followEnd(justify style.Alignment) float64 {
 			// The last row went: the rows show at their places.
 			v.lagFrom = 0
 		} else {
-			d := C - v.top(ref) - below
+			d := C + v.slack(C) - v.top(ref) - below
 			if math.Abs(d) < 0.5 {
 				d = 0
 			}
@@ -1783,14 +1994,15 @@ func (v *virtual[T, K]) followEnd(justify style.Alignment) float64 {
 			if follows {
 				was = p.height
 			}
-			if m := followPlace(justify, C-d, was) - followPlace(justify, C, H); math.Abs(m) > 0.5 {
+			effective := C + v.slack(C)
+			if m := followPlace(justify, effective-d, was) - followPlace(justify, effective, H); math.Abs(m) > 0.5 {
 				v.lagFrom = max(min(v.lag(e.now)+m, H), -H)
 				v.glideAt, v.glideFor = e.now, v.glide.length()
 			}
 			hugs = hugs || p.hugs && (d != 0 || follows)
 		}
 	}
-	v.ends = followMark[K]{seen: true, key: v.keyOf(v.at(v.n - 1)), row: v.n - 1, from: v.keyOf(v.at(from)), fromRow: from, below: C - v.top(from), lastBelow: C - v.top(v.n-1), height: H, width: v.w, hugs: hugs}
+	v.markEnd(from, C, hugs)
 	lag := v.lag(e.now)
 	if math.Abs(lag) <= 0.5 {
 		v.lagFrom = 0
@@ -1799,6 +2011,15 @@ func (v *virtual[T, K]) followEnd(justify style.Alignment) float64 {
 	v.want, v.wantFrames = -1, 0
 	v.gliding = true // the next frame glides on
 	return lag
+}
+
+// markEnd 记录可见首行和末行到滚动终点的距离。
+func (v *virtual[T, K]) markEnd(first int, content float64, hugs bool) {
+	// 1. 记录包含置顶留白的终点，以及两行的键和位置。
+	first = min(first, v.n-1)
+	last := v.n - 1
+	end := content + v.slack(content)
+	v.ends = followMark[K]{seen: true, key: v.keyOf(v.at(last)), row: last, from: v.keyOf(v.at(first)), fromRow: first, below: end - v.top(first), lastBelow: end - v.top(last), height: float64(v.h), width: v.w, hugs: hugs}
 }
 
 // followMark is the end of a list following it, as a layout left it: the
@@ -1868,7 +2089,7 @@ func (v *virtual[T, K]) placeFromEnd(x0, t float32, bottom float64) float64 {
 		}
 		y -= gap
 	}
-	v.atEnd = true
+	v.atEnd = v.pin == nil || v.pin.row < 0 || bottom+v.slack(v.total()) <= H+0.01
 	v.off = max(-at, 0)
 	return max(at, 0)
 }
@@ -2065,14 +2286,18 @@ func (v *virtual[T, K]) scrollTo(i int, align style.Alignment, l, t float32) boo
 			acc -= measure(j) + gap
 		}
 		v.anchor, v.off = j, max(-acc, 0)
-	case style.End, style.Center:
+	case scrollEnd, style.End, style.Center:
 		room := H
+		first := 0
+		if align == scrollEnd && v.pin != nil && v.pin.row >= 0 {
+			first = v.pin.row
+		}
 		if align == style.Center {
 			room = (H + measure(i)) / 2
 		}
 		acc := measure(i)
 		j := i
-		for acc < room && j > 0 {
+		for acc < room && j > first {
 			j--
 			acc += measure(j) + gap
 		}

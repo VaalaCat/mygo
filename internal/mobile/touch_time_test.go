@@ -38,3 +38,29 @@ func TestMobilePointerEventsCarryHostTimestamps(t *testing.T) {
 		}
 	}
 }
+
+func TestTapAfterGesture(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		move, duration float64
+		phase          string
+		want           int
+	}{{"scroll", 40, .15, "up", 1}, {"returned", -40, .15, "up", 1}, {"hold", 0, .6, "up", 1}, {"cancel", 0, .05, "cancel", 1}, {"double", 2, .05, "up", 2}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := &surfaceEvents{}
+			s := newSurface(&window{h: h})
+			send := func(phase string, y, at float64) {
+				s.touch(&wire.TouchEvent{Kind: "touch", Pointer: 1, Phase: phase, X: 50, Y: y, Time: at})
+			}
+			send("down", 50, 10)
+			send("move", 50+tc.move, 10.03)
+			y := 50 + max(0, tc.move)
+			send(tc.phase, y, 10+tc.duration)
+			send("down", y, 10+tc.duration+.1)
+			last := h.events[len(h.events)-1]
+			if last.Kind != platform.PointerDown || last.Clicks != tc.want {
+				t.Fatalf("next press: %d clicks, want %d", last.Clicks, tc.want)
+			}
+		})
+	}
+}

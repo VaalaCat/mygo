@@ -60,6 +60,10 @@ type TextInputOptions interface {
 	ReadOnly() bool
 }
 
+// TextInputKeyboardOnly 表示客户端只接收键盘和输入法的字符，
+// 不显示文档的光标手柄、选区手柄和编辑菜单。
+type TextInputKeyboardOnly interface{ KeyboardOnly() bool }
+
 // UTF16Len returns how many UTF-16 code units s has.
 func UTF16Len(s string) int { return platform.UTF16Len(s) }
 
@@ -361,6 +365,9 @@ func (a *clientEditor) ReplaceText(r *platform.TextRange, s string) {
 	// as the platforms' events end it.
 	if c := a.client(); c != nil && observeClientEdit(a, InputCompose, "", 0, true) && observeClientEdit(a, InputText, s, 0, false) {
 		a.e.handle(func() { c.ReplaceText(r, s) })
+		if a.e.touch != nil {
+			a.e.touch.typed()
+		}
 		a.changed()
 	}
 }

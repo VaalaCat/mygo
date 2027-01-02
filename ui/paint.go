@@ -215,6 +215,7 @@ func (e *engine) paint() {
 //   - Case B (visible single leaf): paints only target into cur and patches
 //     prev.Ops / prev.Glyphs / prev.Kept in place when op count and invariants
 //     hold.
+//
 //go:noinline
 func (e *engine) tryPatchPaint(pw, ph int, s float32) bool {
 	if e.moved != e.paintMoved || e.treeGen != e.paintTreeGen || e.checkScene || noInkCull {
@@ -1437,7 +1438,7 @@ func (p *Painter) paintKids(id nodeID, st *cstyle, clips bool, ox, oy float32, b
 				off, _, _ = xe.scroll.virt.bar()
 			}
 			s := float64(p.scale)
-			d := float32(off - math.Floor(off*s+0.5)/s)
+			d := float32(off - math.Floor(off*s+0.5+1e-6)/s)
 			if pr, ok := xe.scroll.virt.(pinnedRow); ok {
 				if cid, stuckY := pr.pinnedAt(); cid != 0 {
 					pinned = cid

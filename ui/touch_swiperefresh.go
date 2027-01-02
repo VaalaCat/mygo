@@ -96,13 +96,13 @@ var fastOutSlowIn Easing
 
 // swipes reports whether id's pull to refresh is Android's.
 func (f *fingers) swipes(id nodeID) bool {
-	return overscrollKind == overscrollStretch && f.pulls(id)
+	return overscrollKind == overscrollStretch && f.pulls(id) && f.e.ext[id].more.touch.drawRefresh == nil
 }
 
 // refreshDistance is how far a pull to refresh comes to refresh, and
 // where it rests while refreshing.
-func refreshDistance() float32 {
-	if overscrollKind == overscrollStretch {
+func (f *fingers) refreshDistance(id nodeID) float32 {
+	if f.swipes(id) {
 		return swipeRefreshPull
 	}
 	return refreshPull

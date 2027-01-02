@@ -154,8 +154,7 @@ func (g *interactive) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32
 	press, hover := float32(0), float32(0)
 	if p.Pressed() {
 		press = 1
-	}
-	if p.Hovered() {
+	} else if p.Hovered() {
 		hover = 1
 	}
 	at, hasAt := p.PressedAt()

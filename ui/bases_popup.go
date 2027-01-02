@@ -44,6 +44,8 @@ type popupBase struct {
 	parent, sub *popupBase
 	last        Point
 	aimCancel   func()
+	// 未指定子菜单交互方式时，按展开方向确定是否允许悬停和传递外部点按。
+	clickOnly, submenuByPlacement bool
 	// round makes Up and Down go round from one end to the other, as a
 	// menu's do; a select's stop at its ends.
 	round bool
@@ -162,6 +164,10 @@ func (p *popupBase) toggle(start int) {
 func (p *popupBase) popup(role AccessRole, fn func(panel Element), place []Placement) {
 	if len(place) > 0 {
 		p.l.place = place[0]
+	}
+	if p.submenuByPlacement && (p.l.place.Side == SideTop || p.l.place.Side == SideBottom) {
+		p.clickOnly = true
+		p.l.flags |= layerSwallow
 	}
 	e := p.e
 	p.c.showLayer(p.open.Get, &p.l, func(panel Element) {
@@ -292,9 +298,11 @@ func (p *popupBase) openSub(sub *popupBase, keys bool) {
 	}
 	// Beside its item at the end lines start from: to the left in
 	// right-to-left text, as drawn menus' submenus.
-	sub.l.place.Side = SideRight
-	if p.e.rtlAt(sub.trigger) {
-		sub.l.place.Side = SideLeft
+	if sub.l.place.Side == 0 {
+		sub.l.place.Side = SideRight
+		if p.e.rtlAt(sub.trigger) {
+			sub.l.place.Side = SideLeft
+		}
 	}
 	sub.open.Set(true)
 }
@@ -331,7 +339,7 @@ func (p *popupBase) hovered(it popupItem) {
 	if e.focused != it.id {
 		e.setFocus(it.id, false)
 	}
-	if it.sub != nil {
+	if it.sub != nil && !it.sub.clickOnly {
 		p.openSub(it.sub, false)
 	}
 }
@@ -619,7 +627,7 @@ func (p *popupBase) key(k KeyEvent) bool {
 		return true
 	default:
 		r := keyRune(k.Key)
-		if r == 0 || k.Mods != 0 {
+		if r == 0 || k.Mods != 0 || e.leavesToText(k) {
 			return false
 		}
 		to = p.typeAhead(r, at)
@@ -906,11 +914,14 @@ func (el Element) KeepOpen() Element {
 	return el
 }
 
-// Submenu returns the parts of a submenu of the menu, which its Popup
-// function makes: Trigger is an item of the menu that opens the submenu
-// beside it, as the pointer moves onto it or clicks it, and for Right,
-// Enter or Space while it has the focus, on its first item; Popup makes
-// the submenu, with its items, as the menu's:
+// SubmenuOpt 指定子菜单的指针交互方式。
+type SubmenuOpt struct {
+	ClickOnly      bool // 仅点击展开，悬停时仍可聚焦。
+	SwallowOutside bool // 关闭子菜单的外部点按不再传给下层。
+}
+
+// Submenu 创建子菜单及其触发项。未传选项时，上下展开的子菜单仅点击打开并消费外部点按。
+// 显式传入零值时，任意方向均允许悬停展开，外部点按继续传递。
 //
 //	share := m.Submenu()
 //	share.Trigger.Style(itemStyle).Children(func() { ui.Text("Share") })
@@ -919,20 +930,24 @@ func (el Element) KeepOpen() Element {
 //		share.Item().Style(itemStyle).OnClick(app.mail).Children(func() { ui.Text("Mail") })
 //	})
 //
-// Left or Escape close the submenu, the focus back on its item, and
-// choosing one of its items closes every menu. The pointer crossing the
-// menu's other items as it heads for the submenu keeps it open, as
-// macOS's menus do. Assistive technology sees a menu item that expands,
-// expanded while its submenu shows.
-func (m *MenuParts) Submenu() *MenuParts {
+// 方向键、回车和空格仍可打开子菜单并聚焦首项。关闭时焦点回到触发项，选中时关闭整组菜单。
+func (m *MenuParts) Submenu(opts ...SubmenuOpt) *MenuParts {
 	p := m.live()
 	if p == nil {
 		return &MenuParts{}
 	}
+	// 1. 设置子菜单的指针交互方式。
 	sp := newPopup(p.c, NewSignal(false))
 	sp.parent, sp.round = p, true
-	sp.l.flags = layerOutside | layerEscape
-	sp.l.place = Placement{Side: SideRight, Offset: 2}
+	sp.submenuByPlacement = len(opts) == 0
+	if !sp.submenuByPlacement {
+		sp.clickOnly = opts[0].ClickOnly
+		if opts[0].SwallowOutside {
+			sp.l.flags |= layerSwallow
+		}
+	}
+	sp.l.place = Placement{Offset: 2}
+	// 2. 将子菜单关联到父菜单中的触发项。
 	trigger := p.item(RoleMenuItem, nil)
 	p.items[p.indexOf(trigger.id)].sub = sp
 	sp.trigger, sp.l.anchor = trigger.id, trigger.id

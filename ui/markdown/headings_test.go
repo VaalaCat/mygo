@@ -82,13 +82,14 @@ func TestViewHeadingsNavigateFromContents(t *testing.T) {
 }
 
 func TestStreamHeadingsFollowRevealedSource(t *testing.T) {
-	source := ui.NewSignal("# First\n\n## Second")
+	source := ui.NewSignal("")
 	done := ui.NewSignal(false)
 	var got []Heading
 	tt := ui.NewTester(func() {
 		md := Stream(source, done, &Options{Reveal: &Reveal{Unit: ByLine, Fade: -1}})
 		ui.Effect(func() { got = md.Headings() })
 	}, 420, 300)
+	source.Set("# First\n\n## Second")
 	tt.Advance(time.Second)
 	want := []Heading{{1, "First", "first"}}
 	if !slices.Equal(got, want) {

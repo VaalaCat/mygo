@@ -29,6 +29,9 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
@@ -175,6 +178,13 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         val dark = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         fill = if (dark) 0xFF121212.toInt() else android.graphics.Color.WHITE
+        // Go lays out embedded web views above the keyboard, just like native controls.
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { _, insets ->
+            if (holder == null) insets
+            else WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+                .build()
+        }
         frame.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         if (scrollToContainer) {
             web.isVerticalScrollBarEnabled = false
@@ -189,9 +199,9 @@ class WebWindow(context: Context, c: CreateWindowCall) : HostWindow(context, c.i
         }
     }
 
-    /** Lays the page out inside the system's bars and above the keyboard. */
+    /** Insets a standalone page and clears the margins of an embedded page. */
     override fun insetsChanged() {
-        val c = covered()
+        val c = if (holder == null) covered() else IntArray(5)
         val lp = web.layoutParams as FrameLayout.LayoutParams
         if (lp.leftMargin != c[1] || lp.topMargin != c[0] || lp.rightMargin != c[3] || lp.bottomMargin != maxOf(c[2], c[4])) {
             lp.setMargins(c[1], c[0], c[3], maxOf(c[2], c[4]))

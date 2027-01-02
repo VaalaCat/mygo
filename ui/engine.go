@@ -71,7 +71,7 @@ type engine struct {
 	// unregSeq is text.UnregisterSeq() as of the last frame; when
 	// UnregisterFont removes a family, the next frame re-shapes text.
 	unregSeq uint64
-	theme *Theme
+	theme    *Theme
 	// themeSet says the app set the theme, which the system's appearance
 	// then does not change; themes are the light and dark ones it follows
 	// the appearance with, when the app set them (SetThemes).
@@ -375,7 +375,8 @@ type engine struct {
 	keyTypes bool
 	// wheel is the scroll event being handled, as the platform told it,
 	// for OnScroll.
-	wheel ScrollEvent
+	wheel            ScrollEvent
+	dispatchingWheel bool
 	// keyUps are the OnKeyUp handlers, by element, and onChange the
 	// OnChange ones.
 	keyUps    map[nodeID]func(KeyEvent) bool
@@ -673,7 +674,7 @@ type engine struct {
 		locale  string
 		version uint64
 	}
-	asked                               bool
+	asked bool
 	// inner is innerText's memory.
 	inner innerTexts
 	// held says that a frame left work for the next while nothing of
@@ -815,6 +816,10 @@ type toucher interface {
 	// settle springs id's content back to where it rests, as its pull to
 	// refresh starts or ends.
 	settle(id nodeID)
+	// listPrepended records that a formerly elastic top has new rows above it.
+	listPrepended(id nodeID)
+	// rebaseListPull trades a held pull for measured scroll travel.
+	rebaseListPull(id nodeID, scroll func(float64) float64)
 	// holds reports whether a finger holds container id, panning it.
 	holds(id nodeID) bool
 	// surface reads what the window's surface tells of a touch screen:
@@ -2557,6 +2562,9 @@ func (el Element) Focus(options ...FocusOptions) {
 			return
 		}
 		if e.heldIn(id) {
+			if e.modalBlocksFocus(id) {
+				return
+			}
 			// Unseen until its siblings left: it takes it as it shows.
 			e.focusAfter = &heldFocus{el, e.n(id).gen, options}
 			return

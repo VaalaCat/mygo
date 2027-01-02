@@ -125,7 +125,7 @@ func TestDragWhere(t *testing.T) {
 				if got := told(); !slices.Equal(got, want) || clicks != 0 {
 					t.Errorf("a finger scrolling after %v told it %v and clicked %d times, want %v", rest, got, clicks, want)
 				}
-				if went := scrolled + outer.Y(); went != 80 || (scrolled != 0) != scrolls {
+				if went := scrolled + outer.Y(); went != 100-touchSlop || (scrolled != 0) != scrolls {
 					t.Errorf("a finger going up 100 after %v scrolled it %v and what is around it %v", rest, scrolled, outer.Y())
 				}
 			}
@@ -210,7 +210,7 @@ func TestTouchPressesEditorAsItLifts(t *testing.T) {
 	}, 200, 240)
 	p := Point{100, 200}
 	stroke(tt, p, 300*time.Millisecond, 0, -100)
-	if active, _ := tt.TextInputActive(); len(clicks) != 0 || active || scrolled != 80 {
+	if active, _ := tt.TextInputActive(); len(clicks) != 0 || active || scrolled != 100-touchSlop {
 		t.Errorf("a finger that rested and went up 100 pressed it %v, gave it the keyboard %v and scrolled it %v", clicks, active, scrolled)
 	}
 	tt.FingerDown(p)
@@ -258,16 +258,16 @@ func TestTouchPansPageOverSidewaysScroller(t *testing.T) {
 			}, 200, 200)
 			stroke(tt, Point{100, 150}, 0, -10, -100)
 			if takesAll {
-				if inX != 8 || inY != 80 || page.Y() != 0 {
+				if abs32(inX-float32(100-touchSlop)/10) > 1e-5 || inY != 100-touchSlop || page.Y() != 0 {
 					t.Errorf("a finger going up 100 and across 10 moved it %v, %v and the page %v", inX, inY, page.Y())
 				}
 				return
 			}
-			if inX != 0 || page.Y() != 80 {
+			if inX != 0 || page.Y() != 100-touchSlop {
 				t.Errorf("a finger going up 100 and across 10 moved it across %v and the page %v, want the page alone", inX, page.Y())
 			}
 			stroke(tt, Point{100, 150}, 0, -100, -10)
-			if inX != 80 || page.Y() != 80 {
+			if inX != 100-touchSlop || page.Y() != 100-touchSlop {
 				t.Errorf("a finger going across 100 and up 10 moved it across %v and the page to %v", inX, page.Y())
 			}
 		})

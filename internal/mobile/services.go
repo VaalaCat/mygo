@@ -313,6 +313,7 @@ func (t theme) Preferences() platform.Preferences {
 		ReduceTransparency: r.ReduceTransparency, HighContrast: r.IncreaseContrast, TextScale: r.TextScale,
 		Touch: platform.TouchConfig{Slop: r.TouchSlop, PagingSlop: r.PagingTouchSlop, LongPress: int(r.LongPressTimeout),
 			MinFling: r.MinimumFling, MaxFling: r.MaximumFling}}
+	t.b.touchConfig = p.Touch
 	p.Pointer, p.AnyPointer, p.NoHover, p.NoAnyHover = pointingDevices(r.Touchscreen, r.Mouse)
 	return p
 }

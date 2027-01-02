@@ -57,6 +57,9 @@ type surface struct {
 	// pinchAngle is the line between two fingers, once pinchTurning.
 	pinchAngle   float64
 	pinchTurning bool
+	// 一旦移出点击范围，即使又回到原点也不算点击。
+	tapX, tapY, tapStart, tapSlop, tapHold float64
+	tapCandidate                           bool
 	// lastTap is where and when the last tap ended, for double taps.
 	lastTapX, lastTapY, lastTapTime float64
 	taps                            int
@@ -530,8 +533,10 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		s.mouse(e)
 		return
 	}
+
 	switch e.Phase {
 	case "down":
+
 		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
 		s.sendTouch(platform.TouchDown, e)
 		if len(s.fingers) == 4 && s.w.devTools {
@@ -553,6 +558,16 @@ func (s *surface) touch(e *wire.TouchEvent) {
 			return
 		}
 		s.primary, s.touching = e.Pointer, true
+		s.tapX, s.tapY, s.tapStart, s.tapCandidate = e.X, e.Y, e.Time, true
+		s.tapSlop, s.tapHold = 8, 0.5
+		if b := s.w.b; b != nil {
+			if b.touchConfig.Slop > 0 {
+				s.tapSlop = b.touchConfig.Slop
+			}
+			if b.touchConfig.LongPress > 0 {
+				s.tapHold = float64(b.touchConfig.LongPress) / 1000
+			}
+		}
 		if e.Time-s.lastTapTime < 0.3 && math.Hypot(e.X-s.lastTapX, e.Y-s.lastTapY) < 24 {
 			s.taps++
 		} else {
@@ -564,6 +579,7 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		if _, ok := s.fingers[e.Pointer]; !ok {
 			return
 		}
+
 		s.fingers[e.Pointer] = [2]float64{e.X, e.Y}
 		s.sendTouch(platform.TouchMove, e)
 		if len(s.fingers) == 2 {
@@ -577,6 +593,9 @@ func (s *surface) touch(e *wire.TouchEvent) {
 			return
 		}
 		if s.touching && e.Pointer == s.primary {
+			if math.Hypot(e.X-s.tapX, e.Y-s.tapY) >= s.tapSlop {
+				s.tapCandidate = false
+			}
 			s.send(platform.SurfaceEvent{Kind: platform.PointerMove, X: e.X, Y: e.Y, Touch: true, Pointer: platform.PointerTouch, TouchTime: e.Time, Time: e.Time * 1000})
 		}
 	case "up", "cancel":
@@ -603,7 +622,11 @@ func (s *surface) touch(e *wire.TouchEvent) {
 		}
 		s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: e.X, Y: e.Y, Clicks: s.taps, Touch: true, Pointer: platform.PointerTouch, TouchTime: e.Time, Time: e.Time * 1000})
 		s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
-		s.lastTapX, s.lastTapY, s.lastTapTime = e.X, e.Y, e.Time
+		if s.tapCandidate && e.Time-s.tapStart < s.tapHold && math.Hypot(e.X-s.tapX, e.Y-s.tapY) < s.tapSlop {
+			s.lastTapX, s.lastTapY, s.lastTapTime = e.X, e.Y, e.Time
+		} else {
+			s.taps, s.lastTapTime = 0, 0
+		}
 	}
 }
 
@@ -625,7 +648,7 @@ func (s *surface) cancel() {
 	s.touching = false
 	s.send(platform.SurfaceEvent{Kind: platform.PointerUp, X: -1e6, Y: -1e6, Touch: true, Pointer: platform.PointerTouch, Canceled: true})
 	s.send(platform.SurfaceEvent{Kind: platform.PointerLeave, Touch: true})
-	s.taps = 0
+	s.taps, s.lastTapTime = 0, 0
 }
 
 // spread is how far apart two fingers are. Map order would swap them, so
